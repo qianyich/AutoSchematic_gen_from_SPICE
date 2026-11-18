@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 # Pin names of each device kind, in the order of the nodes on the SPICE line.
 # The kind "subckt" is not in the table: its pins are the ports of the called cell.
+# The kind BLOCK_KIND is not in the table either: its pins are numbered (block_pin_names).
 PIN_NAMES: dict[str, tuple[str, ...]] = {
     "nmos": ("D", "G", "S", "B"),
     "pmos": ("D", "G", "S", "B"),
@@ -27,6 +28,31 @@ PIN_NAMES: dict[str, tuple[str, ...]] = {
     "bsource": ("+", "-"),
 }
 
+# Pins at the end of the list of a kind that a device may leave out.
+# The sky130 npn has the substrate pin S. The npn of a Spectre netlist has three pins: C B E.
+OPTIONAL_PINS: dict[str, tuple[str, ...]] = {
+    "npn": ("S",),
+}
+
+# A device that a netlist names by a master with no definition, such as the "opamp" of a
+# Spectre netlist. Its symbol is a box. Its pins are numbered in the order of its nodes.
+BLOCK_KIND = "block"
+
+
+def pin_name_options(kind: str) -> list[tuple[str, ...]]:
+    """The pin lists that a device of a kind of PIN_NAMES may have: the full list first.
+
+    Raises KeyError for a kind that is not in PIN_NAMES.
+    """
+    full = PIN_NAMES[kind]
+    optional = OPTIONAL_PINS.get(kind, ())
+    return [full, full[: len(full) - len(optional)]] if optional else [full]
+
+
+def block_pin_names(count: int) -> tuple[str, ...]:
+    """The pin names of a block with `count` pins: "1", "2", and so on."""
+    return tuple(str(number) for number in range(1, count + 1))
+
 
 @dataclass
 class Device:
@@ -36,7 +62,7 @@ class Device:
     """
 
     name: str  # instance name as written, for example "XM1" or "R1"
-    kind: str  # a key of PIN_NAMES, or "subckt"
+    kind: str  # a key of PIN_NAMES, "subckt", or BLOCK_KIND
     pins: dict[str, str]  # pin name -> net name, in netlist order
     model: str | None = None  # master, model, or child cell name
     params: dict[str, str] = field(default_factory=dict)  # raw strings, in netlist order

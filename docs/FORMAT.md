@@ -9,7 +9,7 @@ Status: draft v1.
 
 ## 1. Circuit graph
 
-Module: `schemgen.circuit`. Reader and writer: `schemgen.spice`.
+Module: `schemgen.circuit`. Reader and writer: `schemgen.spice`. Reader of Spectre netlists: `schemgen.spectre`.
 
 ### 1.1 Objects
 
@@ -58,7 +58,7 @@ The pair (device, pin) is the node that makes the graph pin-aware. One device ma
 |---|---|---|
 | `nmos` | `X… d g s b sky130_fd_pr__nfet_01v8 l= w= nf= m=` | `D G S B` |
 | `pmos` | `X… d g s b sky130_fd_pr__pfet_01v8 l= w= nf= m=` | `D G S B` |
-| `npn` | `X… c b e s sky130_fd_pr__npn_05v5_W1p00L1p00 m=` | `C B E S` |
+| `npn` | `X… c b e s sky130_fd_pr__npn_05v5_W1p00L1p00 m=` | `C B E S`, or `C B E` from a Spectre netlist |
 | `pnp` | `X… c b e sky130_fd_pr__pnp_05v5_W0p68L0p68 m=` | `C B E` |
 | `resistor` | `R… n1 n2 value` | `1 2` |
 | `capacitor` | `C… n1 n2 value` | `1 2` |
@@ -71,8 +71,11 @@ The pair (device, pin) is the node that makes the graph pin-aware. One device ma
 | `switch` | `S… n1 n2 c+ c- model` | `1 2 C+ C-` |
 | `bsource` | `B… n+ n- V={expr}` | `+ -` |
 | `subckt` | `X… nets… cell [k=v …]` | port names of the cell |
+| `block` | Spectre only: `U1 (n1 … nk) opamp` | `1 … k` |
 
-Rules:
+A `block` is a device whose master has no definition, such as an op-amp. Its symbol is a box. `model` is its master.
+
+Rules of the SPICE reader (`read_spice`). The Spectre reader has its own rules (1.4).
 
 - The first letter of a line selects the element. It is read without regard to case.
 - An `X` line is classified by its master, not by its name. The master is the last token without `=`.
@@ -108,6 +111,24 @@ text2 = write_spice(netlist)      # same text as the Analog Canvas export
 The first target is the SPICE export of the AnalogGenie circuits in the Analog Canvas gallery.
 Other formats get their own reader that returns the same `Netlist`.
 
+The second reader reads the Spectre netlists of the AMSchem Core40 benchmark (`netlist.scs`):
+
+```python
+from schemgen.spectre import read_spectre
+
+netlist = read_spectre(text)      # raises SpectreSyntaxError, which is a SpiceSyntaxError
+```
+
+- A cell is `subckt NAME PORT ...` up to `ends` or `ends NAME`. There is no dot.
+- An instance is `NAME (NODE ...) MASTER`, optionally followed by `KEY=VALUE` tokens. `params` keeps them as written, with their own keys. The rules for parameter keys in 1.2 are for SPICE only.
+- Blank lines and lines that start with `//` are skipped. A `//` comment after other text is an error. Lines may be indented.
+- A master that is a cell of the same file is an error. The reader does not read calls of cells.
+- The master selects the kind, not the first letter of the name: `nmos`, `pmos`, `npn`, `pnp`, `resistor`, `capacitor`, `isource` and `vsource` give the kind of the same name. In Core40 an nmos may be named `Vin`.
+- The nodes give the pins in the order of 1.2. The nodes `p n` of a source give the pins `+ -`. An `npn` has 3 or 4 nodes.
+- The masters `opamp`, `box` and `resistor2_` give a `block`. Any other master is an error.
+- Names keep their case. `Ma_1` and `MA_1` are two devices.
+- The top cell is the last cell, as for `read_spice`. There is no writer.
+
 ## 2. Schematic
 
 Module: `schemgen.schematic`. A schematic file is JSON.
@@ -128,7 +149,7 @@ Module: `schemgen.schematic`. A schematic file is JSON.
 One file belongs to one netlist.
 
 - `name`: the identifier of the netlist. For a gallery entry it is the `id` of its record, for example `ag-439`.
-- `source`: `analog-canvas` for a drawing converted by 2.5. Any other string names the generator.
+- `source`: `analog-canvas` for a drawing converted by 2.5, `geometry-ir` for a drawing converted by 2.6. Any other string names the generator.
 - `top`: the name of the top cell, equal to `Netlist.top`.
 - `cells`: one entry for each drawn cell, at most one per cell, in netlist order. An entry draws the cell of the same name. A cell that is not drawn has no entry. A parametric macro (non-empty `Cell.params`) is never drawn.
 
@@ -136,7 +157,7 @@ One file belongs to one netlist.
 
 - `x` grows to the right. `y` grows downward.
 - A point is `[x, y]`. Device positions, pin positions, marker positions, wire points and label anchors are integers. An integer is written without a fraction: `300`, not `300.0`. `box` values and `labels[].position` may be any number.
-- A schematic is generated when its `source` is not `analog-canvas`. In a generated schematic the integers above are multiples of 10.
+- A schematic is generated when its `source` is neither `analog-canvas` nor `geometry-ir`. In a generated schematic the integers above are multiples of 10.
 - The origin is arbitrary. Coordinates may be negative.
 - All stored coordinates are absolute. A reader needs no symbol library.
 
@@ -184,7 +205,7 @@ Fields:
 - `devices[].rotation`: 0, 90, 180, or 270. Clockwise on the screen.
 - `devices[].mirror`: `true` flips the symbol left to right. The flip is applied after the rotation.
 - `devices[].box`: `[xmin, ymin, xmax, ymax]`. The bounding box of the drawn symbol body and its drawn pins.
-- `devices[].pins`: every pin of the netlist device, in the order of the circuit graph. `net` is always given. `position` is `null` for a pin that is not drawn. Only these pins may be `null`: `B` of `nmos` and `pmos`, `S` of `npn`, `C+` and `C-` of `vcvs`, `vccs` and `switch`, and a pin of a `subckt` device that its block symbol does not show. A pin that a wire ends on has a position, also when the symbol hides it.
+- `devices[].pins`: every pin of the netlist device, in the order of the circuit graph. `net` is always given. `position` is `null` for a pin that is not drawn. Only these pins may be `null`: `B` of `nmos` and `pmos`, `S` of `npn`, `C+` and `C-` of `vcvs`, `vccs` and `switch`, and a pin of a `subckt` or `block` device that its symbol does not show. A pin that a wire ends on has a position, also when the symbol hides it.
 - `markers`: drawn symbols that are not devices. `kind` is `ground`, `supply`, or `port`. A marker has one pin. `position` is the point of that pin. The origin of a marker is its pin. `rotation`, `mirror` and `box` are as for a device. The `net` of a `port` marker is a port of the cell. Its direction is `ports[].direction` of that port.
 - `wires[].points`: a polyline with at least two points. Consecutive points differ. Segments may have any direction. A net may be cut into wires at any point. The cut has no meaning.
 - `labels`: net names written on the drawing. `anchor` is a point on a wire or a pin of that net. `position` is where the text is drawn. It may be `null`.
@@ -230,3 +251,30 @@ Geometry comes from the project file. Device identity and pin nets come from the
 - Mirror `horizontal` becomes `mirror` `true`. `vertical` becomes `rotation` + 180 with `mirror` `true`. `both` becomes `rotation` + 180 with `mirror` `false`.
 - `ports[].direction` is the direction of the project terminal of the same name. `passive` and a port without a terminal become `null`. Terminals of one name must have one direction.
 - The `box` of an inductor is the box of the control points of its curves. It is at most 1 unit larger than the drawn curve.
+
+### 2.6 Conversion from GeometryIR
+
+`schemgen.geometry_ir` converts a GeometryIR drawing into this format. GeometryIR is the JSON drawing format of AMSchem. Each case of the AMSchem Core40 benchmark has its reference drawing in this format, and AMSchem publishes its own drawings in it. The two kinds of files differ in a few fields, which the rules below name. `scripts/convert_core40.py` converts every case.
+Geometry comes from the GeometryIR file. Device kinds, pin names and nets come from the netlist of the same case (1.4).
+
+- Every coordinate is multiplied by 1000. The result must be an integer. Core40 coordinates have at most three decimals, so equal points stay equal.
+- An instance whose kind is `gnd` or `vdd`, or starts with `signal_port_`, is a symbol. Every other instance is a device. Its `instance_id` is the netlist name. Its `name` is only the text on the drawing.
+- A reference gives each device `electrical.order`. The n-th node of the netlist device is the n-th terminal of `order`. A node after the end of `order` is not drawn, for example the implicit bulk of a MOS.
+- An AMSchem output has no `electrical` field. The names of the terminals give the pins: `drain`, `gate`, `source` and `body` are D, G, S and B. `collector`, `base`, `emitter` and `substrate` are C, B, E and S. `conn0` or `p` is pin 1 and `conn1` or `n` is pin 2. `positive` and `negative` are + and -. `connK` of a block is pin K + 1. A pin without a terminal is not drawn.
+- The pin takes the point of its terminal. The `net` of a terminal must be the net of the pin.
+- `position` is the top left corner of `bbox`. `box` is `bbox` together with the drawn pins. `rotation` and `mirror` are copied. They follow the symbols of GeometryIR, which this format does not define. Only the pin points tell the orientation of a converted device.
+- A `gnd` instance becomes a `ground` marker, or a `supply` marker when its template is `vdd`. A `vdd` instance becomes a `supply` marker. An instance whose kind starts with `signal_port_` becomes a `port` marker when its net is a port of the cell, else a label. The point of its one terminal is the marker point or the label anchor.
+- Each segment becomes a wire with two points. A segment of length zero is left out.
+- A hop is a crossing that GeometryIR draws as a small arc. The arc is a chain of at least three diagonal segments of one net, each at most 30 units long on each axis. The chain passes only through points where exactly two segment ends meet and no pin, marker or label anchor lies. The chord is the straight segment between the two ends of the chain. A chain is a hop when all of these hold:
+  - It is at most 30 units wide and high, and its other points lie strictly on one side of the chord.
+  - The chord is horizontal or vertical. Or the chord is diagonal and parallel to the one other segment at each end, so that the arc interrupts a straight diagonal wire.
+  - The chord crosses a wire of another net in the middle half of the chord, and the arc touches or crosses that wire.
+  - No pin, marker, label anchor or end of another segment lies on the arc or on the chord, except at the two ends of the chain.
+
+  A hop becomes its chord. A hop in a diagonal wire makes that whole wire one straight segment. The Core40 references have 15 hops, arcs of 6 to 10 segments. One of them is in a diagonal wire.
+- A wire is cut at every pin, marker point and wire end of its own net that lies on its inside. So a T connection of GeometryIR is a T connection of 2.4.
+- Each net label becomes a label of its net. Its text is at `x` and `y`, or at the centre of its `bbox` when it has no `x` and `y`. That point becomes `labels[].position`. In the AMSchem outputs the text stands beside the wire, so the anchor is the point of the net nearest to the text: a drawn pin, a marker point, a wire end, or the foot of the perpendicular on a horizontal or vertical wire. A label of a net that is not drawn keeps its text as anchor, which 2.4 reports as an error. Text annotations are not converted.
+- `ports` are the ports of the cell. The directions come from `subckt_ports`: `in`, `out` and `inout`. An entry of `subckt_ports` may also be only the name of a port, as in the AMSchem outputs. Its direction is then null.
+
+All 40 Core40 references convert to valid files. Five of them are not consistent. Four name a net that is drawn in several pieces only by free text, such as `Vb1` for the net `VB1`. `diso_hard_01` draws two `VDD` stubs that end in supply bars, which GeometryIR does not store as `vdd` instances.
+All 40 published AMSchem outputs convert to valid and consistent files. Their 379 labels stand 10 to 125 units from their nets, 20 in the median.

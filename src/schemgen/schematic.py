@@ -20,22 +20,24 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from schemgen.circuit import PIN_NAMES, Cell, Netlist
+from schemgen.circuit import BLOCK_KIND, PIN_NAMES, Cell, Netlist, block_pin_names, pin_name_options
 
 FORMAT = "schemgen-schematic"
 VERSION = 1
-ANALOG_CANVAS = "analog-canvas"  # the `source` of a converted drawing. Any other source is a generator.
+ANALOG_CANVAS = "analog-canvas"  # the `source` of a drawing converted from the Analog Canvas gallery (2.5)
+GEOMETRY_IR = "geometry-ir"  # the `source` of a drawing converted from a GeometryIR file (2.6)
+CONVERTED = (ANALOG_CANVAS, GEOMETRY_IR)  # these sources are converted drawings. Any other source is a generator.
 GRID = 10  # the integer coordinates of a generated schematic are multiples of this (2.2)
 
 Point = tuple[int, int]
 Box = tuple[float, float, float, float]  # xmin, ymin, xmax, ymax
 
-DEVICE_KINDS = (*PIN_NAMES, "subckt")
+DEVICE_KINDS = (*PIN_NAMES, "subckt", BLOCK_KIND)
 MARKER_KINDS = ("ground", "supply", "port")
 DIRECTIONS = ("input", "output", "inout", None)  # None means unknown
 ROTATIONS = (0, 90, 180, 270)  # clockwise on the screen
 
-# Pins that may have no position (2.3). Every pin of a "subckt" device may be hidden too.
+# Pins that may have no position (2.3). Every pin of a "subckt" or a block device may be hidden too.
 HIDDEN_PINS: dict[str, tuple[str, ...]] = {
     "nmos": ("B",),
     "pmos": ("B",),
@@ -160,7 +162,7 @@ class Schematic:
     """All drawings of one netlist.
 
     name    identifier of the netlist, for example the gallery id "ag-439". It is not a cell name.
-    source  ANALOG_CANVAS for a converted drawing, else the name of the generator
+    source  one of CONVERTED for a converted drawing, else the name of the generator
     top     name of the top cell
     cells   cell name -> the drawing of that cell
     """
@@ -401,7 +403,7 @@ def validate_schematic(schematic: Schematic, netlist: Netlist | None = None) -> 
     With a netlist it also checks that the file draws that netlist: the top cell,
     the ports of each cell, each device with its kind, pins and nets, and the net
     of each marker, wire and label.
-    A file of a generator (any `source` other than ANALOG_CANVAS) must also keep the grid of 2.2.
+    A file of a generator (any `source` that is not in CONVERTED) must also keep the grid of 2.2.
     An empty list means that the file obeys every rule of 2.1 to 2.3. The errors that
     2.4 names are found by `schemgen.connectivity.check_schematic`.
     """
@@ -422,7 +424,7 @@ def validate_schematic(schematic: Schematic, netlist: Netlist | None = None) -> 
             elif cell.is_parametric:
                 messages.append(f"cell {key!r}: a parametric macro is never drawn")
         problems = validate_drawing(drawing, cell)
-        if isinstance(schematic.source, str) and schematic.source != ANALOG_CANVAS:
+        if isinstance(schematic.source, str) and schematic.source not in CONVERTED:
             problems += _check_grid(drawing)
         messages += [f"cell {key!r}: {message}" for message in problems]
     return messages
@@ -471,7 +473,9 @@ def _check_port(port: Port) -> list[str]:
 
 
 def _pin_names(kind: object) -> tuple[str, ...] | None:
-    """The pin names of a kind. None for "subckt", whose pins are the ports of a cell, and for an unknown kind."""
+    """The full pin list of a kind. None for "subckt", whose pins are the ports of a cell,
+    for a block, whose pins are numbered, and for an unknown kind.
+    """
     return PIN_NAMES.get(kind) if isinstance(kind, str) else None
 
 
@@ -483,10 +487,14 @@ def _check_device(device: PlacedDevice) -> list[str]:
         messages.append(f"unknown kind {device.kind!r}")
     messages += _check_placement(device)
     names, expected = [pin.name for pin in device.pins], _pin_names(device.kind)
-    if expected is None:
+    if device.kind == BLOCK_KIND:
+        if not names or names != list(block_pin_names(len(names))):
+            messages.append(f"a block has the pins '1', '2', ... in order, not {names}")
+    elif expected is None:
         messages += [f"pin {name!r} is listed {count} times" for name, count in _repeated(names)]
-    elif names != list(expected):
-        messages.append(f"a {device.kind} has the pins {list(expected)}, not {names}")
+    elif tuple(names) not in pin_name_options(device.kind):
+        options = " or ".join(str(list(option)) for option in pin_name_options(device.kind))
+        messages.append(f"a {device.kind} has the pins {options}, not {names}")
     for pin in device.pins:
         messages += [f"pin {pin.name!r}: {message}" for message in _check_pin(pin, device.kind)]
     outside = [pin.name for pin in device.pins if _is_outside(pin.position, device.box)]
@@ -502,7 +510,7 @@ def _check_pin(pin: Pin, kind: str) -> list[str]:
     if not isinstance(pin.net, str):
         messages.append(f"net must be a string, not {pin.net!r}")
     if pin.position is None:
-        # Any pin of a "subckt" may be hidden. An unknown kind is reported once, at the device.
+        # Any pin of a "subckt" or a block may be hidden. An unknown kind is reported once, at the device.
         if _pin_names(kind) is not None and pin.name not in HIDDEN_PINS.get(kind, ()):
             messages.append("this pin must have a position")
     elif not _is_point(pin.position):
