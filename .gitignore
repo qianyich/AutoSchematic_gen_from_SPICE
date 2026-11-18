@@ -1,0 +1,15 @@
+# Downloaded datasets. Recreate with scripts/fetch_analog_canvas.py
+/data
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# macOS
+.DS_Store
