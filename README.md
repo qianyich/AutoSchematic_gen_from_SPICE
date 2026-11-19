@@ -303,6 +303,8 @@ netlist --(read_spice / read_spectre)--> Cell --(gnn_data.circuit_graph)--> devi
 | test set: the 40 Core40 cases | `data/gnn/test_core40.jsonl`, `data/amschem/core40/` | not uploaded: the benchmark states no license. Download it as in [Data](#data) and run `scripts/build_gnn_dataset.py`. |
 | model weights, metrics and per-case scores of every run (7 configurations × 3 seeds, 6 pretrained encoders) | `data/runs/`, `data/results/gnn/` | model [`GvineQQ/schemgen-placement-gnn`](https://huggingface.co/GvineQQ/schemgen-placement-gnn) |
 
+For the solver and the router (T4, T6), use `runs/supervised_balanced_s1/best.pt`. `docs/TASKS.md` 0.5 says why, how far its probabilities can be trusted, and how to set it up.
+
 On ie4090 the project is `/media/cgy/disk1/EECE7398_DL/Final_Project`, and its `data/` links to `/media/cgy/disk1/data/schemgen`.
 The training data is the AnalogGenie source of the gallery only (MIT). No gallery cell is isomorphic to a Core40 circuit.
 

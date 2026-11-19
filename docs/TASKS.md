@@ -24,7 +24,7 @@ On ie4090 the project is `/media/cgy/disk1/EECE7398_DL/Final_Project` (branch `g
 |---|---|
 | Core40 benchmark and its converted references | `data/amschem/core40/`, `data/schematics/core40/` |
 | GNN dataset (train, val, Core40 test) | `data/gnn/*.jsonl`, also public on Hugging Face: [`GvineQQ/schemgen-gnn-data`](https://huggingface.co/datasets/GvineQQ/schemgen-gnn-data) |
-| GNN weights, and Core40 predictions of every run | `data/runs/<config>_s<seed>/best.pt` and `pred_core40.json`; weights public: [`GvineQQ/schemgen-placement-gnn`](https://huggingface.co/GvineQQ/schemgen-placement-gnn) |
+| GNN weights, and Core40 predictions of every run | `data/runs/<config>_s<seed>/best.pt` and `pred_core40.json` (and `pred_val.json` for `supervised_balanced_s1`); weights public: [`GvineQQ/schemgen-placement-gnn`](https://huggingface.co/GvineQQ/schemgen-placement-gnn) |
 | Drawings and scores of every run | `data/schematics/gnn/<run>/`, `data/results/gnn/<run>.{csv,json}` |
 
 Python: the schemgen modules need 3.10+ (`~/anaconda3/bin/python` on ie4090); PyTorch code runs in `torchtutorial` (3.9). No task below needs a GPU except T8.
@@ -46,7 +46,84 @@ Area is normalised: bounding-box area / (median device height² × devices). The
 
 ### 0.4 Order of work
 
-T5 (rules) and T6 (solver) can start now and in parallel: T6 can be developed on the oracle and GNN prediction files that already exist. T4 (router) can start now on the oracle placements and plugs in after T6. T3 (Level 1) and the T2 follow-ups are independent. The final comparison (section 7) needs T4, T5 and T6.
+T5 (rules) and T6 (solver) can start now and in parallel: T6 can be developed on the oracle prediction file and on the predictions of the checkpoint of section 0.5. T4 (router) can start now on the oracle placements and plugs in after T6. T3 (Level 1) and the T2 follow-ups are independent. The final comparison (section 7) needs T4, T5 and T6.
+
+### 0.5 Which checkpoint to use (T4, T6)
+
+**Use `supervised_balanced_s1`**: the file `runs/supervised_balanced_s1/best.pt` of [`GvineQQ/schemgen-placement-gnn`](https://huggingface.co/GvineQQ/schemgen-placement-gnn) (4 MB, SHA-256 `47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133`).
+
+- `supervised_balanced` (class-weighted loss) is the best configuration: the best validation macro-F1 (0.729 ± 0.002 over seeds 0 to 2) and the best S_rel on Core40 (`docs/GNN_REPORT.md` 3). Its probabilities are also better calibrated than those of the best plain run, `supervised_plain_s0`: on validation, the expected calibration error of `rel`, `h3` and `v3` is 0.03 against 0.05 (3 bins).
+- Seed 1 has the best validation score of the three seeds: mean macro-F1 0.730, against 0.727 for seed 0 and 0.728 for seed 2. It was chosen on validation, not on Core40.
+- Develop and tune with this one checkpoint. For the final numbers, run seeds 0, 1 and 2 and give the mean, as for every learned row of section 7; the targets of sections 1 and 2 are such means.
+- The router (T4) can start without a model: `--mode oracle` places the devices by the reference labels. Then route the placements of this checkpoint, and those of the solver once T6 works.
+
+The row to beat while you develop (Core40, this checkpoint with the simple placer and router of `schemgen.simple_layout`):
+
+| valid % | s_rel | s_orient | s_cross | crossings | bends | labels | symmetry offset | mirrored pairs | area |
+|---|---|---|---|---|---|---|---|---|---|
+| 100 | 0.536 | 0.675 | 0.404 | 4.13 | 10.9 | 9.9 | 4.19 | 0.36 | 29.7 |
+
+**How far the probabilities can be trusted.** Validation, 283 cells; p is the probability of the most likely class.
+
+| Head | share with p ≥ 0.9 | right when p ≥ 0.9 | share with 0.5 ≤ p < 0.9 | right when 0.5 ≤ p < 0.9 |
+|---|---|---|---|---|
+| `h3` (column order) | 36 % | 94 % | 60 % | 68 % |
+| `v3` (row order) | 56 % | 96 % | 39 % | 68 % |
+| `rel` | 26 % | 94 % | 61 % | 65 % |
+| `orient` | 35 % | 95 % | 65 % | 62 % |
+
+A prediction with p ≥ 0.9 is right about 19 times in 20, so it can be a hard constraint. A circuit with 100 pairs still gets about 4 wrong hard constraints (2 in `h3`, 2 in `v3`), which is why section 1, step 8 drops constraints when the model is infeasible.
+
+Mirrored pairs need a higher bar:
+
+| `sym`: p(yes) ≥ | 0.5 | 0.7 | 0.8 | 0.9 | 0.95 |
+|---|---|---|---|---|---|
+| precision | 0.60 | 0.76 | 0.82 | 0.89 | 0.95 |
+| recall | 0.76 | 0.53 | 0.44 | 0.34 | 0.26 |
+
+At 0.5, two in five predicted pairs are not mirrored in the reference. So section 1, step 4 makes a symmetry hard only from p(yes) ≥ 0.9.
+
+**Set up.** Python 3.10+ with PyTorch (`pip install -e .[gnn]`) and the `hf` command (`pip install huggingface_hub`). A CPU is enough: CPU and GPU predictions agree to within 1e-5.
+
+1. Core40: the commands of [README, Data](../README.md#data) put the benchmark in `data/amschem/core40/` and its references in `data/schematics/core40/`. Core40 is not on Hugging Face (the benchmark states no license).
+2. The gallery drawings and netlists, from the dataset on Hugging Face:
+
+```bash
+hf download GvineQQ/schemgen-gnn-data analoggenie_schematics.tar.gz analoggenie_netlists_spice.jsonl --repo-type dataset --local-dir data/hf
+```
+
+```bash
+mkdir -p data/schematics data/analog_canvas/analoggenie && tar -xzf data/hf/analoggenie_schematics.tar.gz -C data/schematics && cp data/hf/analoggenie_netlists_spice.jsonl data/analog_canvas/analoggenie/netlists_spice.jsonl
+```
+
+3. The records: `python scripts/build_gnn_dataset.py` (5 s) writes `data/gnn/train.jsonl`, `val.jsonl` and `test_core40.jsonl`. From these inputs they come out byte for byte the same as the files of the experiments.
+4. The checkpoint, saved as `data/runs/supervised_balanced_s1/best.pt`:
+
+```bash
+hf download GvineQQ/schemgen-placement-gnn runs/supervised_balanced_s1/best.pt --local-dir data
+```
+
+5. The prediction files of Core40 and of the validation cells:
+
+```bash
+python scripts/train_gnn.py predict --ckpt data/runs/supervised_balanced_s1/best.pt --out data/runs/supervised_balanced_s1/pred_core40.json
+```
+
+```bash
+python scripts/train_gnn.py predict --ckpt data/runs/supervised_balanced_s1/best.pt --records data/gnn/val.jsonl --out data/runs/supervised_balanced_s1/pred_val.json
+```
+
+6. Check the setup: drawn and scored with the simple layout, the Core40 predictions must give the row above.
+
+```bash
+python scripts/generate_core40.py --predictions data/runs/supervised_balanced_s1/pred_core40.json --out data/schematics/gnn/supervised_balanced_s1
+```
+
+```bash
+python scripts/evaluate_gnn_core40.py --schematics data/schematics/gnn/supervised_balanced_s1 --out data/results/gnn/supervised_balanced_s1.csv --summary data/results/gnn/supervised_balanced_s1.json
+```
+
+On ie4090 all of these files are already in `data/`.
 
 ## 1. Asad Ullah Waraich: T6 placement solver
 
@@ -68,8 +145,8 @@ Place each device with `simple_layout.place_symbol(name, kind, pins, (x, y), rot
    - no overlap of the device boxes, each enlarged by a margin of 20 (`AddNoOverlap2D` on interval variables);
    - for every pair whose most likely `h3` class has p ≥ 0.9: left gives `x_j + pitch_x ≤ x_i`, right gives `x_j ≥ x_i + pitch_x`, same gives `x_j = x_i`. The same for `v3` with `pitch_y`.
 3. Soft constraints: pairs with 0.5 ≤ p < 0.9 become a Boolean that pays `round(10 × log(p / (1 - p)))` when broken. Pairs with p < 0.5 are left out.
-4. Symmetry: for every pair with `sym` p(yes) ≥ 0.5 and the same kind, `y_i = y_j` (hard) and `x_i + x_j = 2 a_k`, where `a_k` is the axis of the group: pairs that share a device share an axis. A soft term pulls every axis toward one axis of the circuit.
-5. Objective: the soft penalties + `λ_wl` × the half-perimeter wirelength of each signal net (min and max variables of its pin points) + `λ_area` × (width + height). Start with `λ_wl = 1`, `λ_area = 0.5`. Tune them on the validation cells (`data/gnn/val.jsonl`, with `train_gnn.py predict --records`), not on Core40.
+4. Symmetry: for every pair of the same kind with `sym` p(yes) ≥ 0.9, `y_i = y_j` and `x_i + x_j = 2 a_k` (hard), where `a_k` is the axis of the group: pairs that share a device share an axis. Pairs with 0.5 ≤ p(yes) < 0.9 get the same equations as soft constraints, weighted as in step 3: at 0.5 only 60 % of the predicted pairs are mirrored in the reference, at 0.9 89 % are (section 0.5). A soft term pulls every axis toward one axis of the circuit.
+5. Objective: the soft penalties + `λ_wl` × the half-perimeter wirelength of each signal net (min and max variables of its pin points) + `λ_area` × (width + height). Start with `λ_wl = 1`, `λ_area = 0.5`. Tune them on the validation cells, not on Core40: their netlists are in `data/analog_canvas/analoggenie/netlists_spice.jsonl`, their labels in `data/gnn/val.jsonl`, their predictions in `data/runs/supervised_balanced_s1/pred_val.json` (section 0.5).
 6. Pitches: use separate `pitch_x` and `pitch_y`. The relation of a diagonal pair depends on the ratio of its two offsets (METRICS 7, notes), which is one reason why the oracle reaches only 0.861 with the single pitch of the simple placer. Try 3 ratios on validation.
 7. Orientation: take the direction from the `orient` head (argmax), then choose the side of each predicted mirrored pair after placement. `simple_layout.apply_gate_rule` is a first rule (inwards for a shared gate net, outwards otherwise); `docs/GNN_REPORT.md` 3.4 shows that it doubles the mirrored pairs (0.36 to 0.77) without raising S_orient, so try also the side that shortens the gate wires.
 8. Infeasible model: drop the hard constraints in increasing order of confidence until a solution exists; time limit 10 s per circuit; log what was dropped.
@@ -84,16 +161,17 @@ Place each device with `simple_layout.place_symbol(name, kind, pins, (x, y), rot
 | mirrored pairs | 0.36 | ≥ 0.85 |
 | area | 31.5 | ≤ 15 |
 
+While you develop with seed 1, compare with its row in section 0.5 (s_rel 0.536, symmetry offset 4.19, mirrored pairs 0.36, area 29.7).
 With the oracle prediction file (`--mode oracle`), the solver alone should keep s_rel ≥ 0.86 and bring the symmetry offset from 2.12 to ≤ 1.0.
 
 **Check.**
 
 ```bash
-python scripts/generate_core40.py --predictions data/runs/supervised_balanced_s0/pred_core40.json --placer solver --out data/schematics/solver/supervised_balanced_s0
+python scripts/generate_core40.py --predictions data/runs/supervised_balanced_s1/pred_core40.json --placer solver --out data/schematics/solver/supervised_balanced_s1
 ```
 
 ```bash
-python scripts/evaluate_gnn_core40.py --schematics data/schematics/solver/supervised_balanced_s0 --out data/results/solver/supervised_balanced_s0.csv --summary data/results/solver/supervised_balanced_s0.json
+python scripts/evaluate_gnn_core40.py --schematics data/schematics/solver/supervised_balanced_s1 --out data/results/solver/supervised_balanced_s1.csv --summary data/results/solver/supervised_balanced_s1.json
 ```
 
 Write the settings and the results in a short `docs/SOLVER.md`.
@@ -120,7 +198,7 @@ The output must keep FORMAT 2.4 (no connection point inside a wire; a T connecti
 6. Supply and ground: keep the markers. Optionally draw a VDD wire above the top row and a ground wire below the bottom row when 3 or more pins share them.
 7. Renderer: proper symbols (MOS with gate and arrow, BJT, resistor, capacitor, sources, ground and supply) in `scripts/render_schematic_svg.py` or a new `schemgen.render`. The report needs before-and-after figures for Level 2.
 
-**Done when** (measure the router alone: the same placements, from `--mode oracle` and from the `supervised_balanced` predictions):
+**Done when** (measure the router alone: the same placements, from `--mode oracle` and from the `supervised_balanced` predictions, seed 1 of section 0.5 while you develop and seeds 0 to 2 for the final numbers):
 
 | Metric | simple router, GNN placements | target | simple router, oracle placements | target |
 |---|---|---|---|---|
