@@ -29,6 +29,7 @@ The placement, routing and rule tasks (T3 to T6) build on them.
 - `docs/METRICS.md`: what the checker tests and how each metric is computed. Section 7 defines the AMSchem scores.
 - `docs/GNN.md`: the placement GNN: inputs, labels, model, training, the prediction file, the simple placer and router, and the metrics of the experiments.
 - `docs/GNN_REPORT.md`: the experiments of the GNN, their results and the next steps of each task.
+- `docs/TASKS.md`: the next task of each member in detail: interface, steps, and the numbers that say it is done.
 
 ## Setup
 
@@ -295,7 +296,7 @@ netlist --(read_spice / read_spectre)--> Cell --(gnn_data.circuit_graph)--> devi
 
 ### Data and weights
 
-| What | Where on ie4090 | Hugging Face (private) |
+| What | Where on ie4090 | Hugging Face (public) |
 |---|---|---|
 | training set (2,499 cells, 38,321 devices) and validation set (283 cells) | `data/gnn/train.jsonl`, `data/gnn/val.jsonl` | dataset [`GvineQQ/schemgen-gnn-data`](https://huggingface.co/datasets/GvineQQ/schemgen-gnn-data) |
 | converted gallery drawings and netlists | `data/schematics/analoggenie/`, `data/analog_canvas/analoggenie/` | same dataset: `analoggenie_schematics.tar.gz`, `analoggenie_netlists_spice.jsonl` |
@@ -376,12 +377,16 @@ All metrics are deterministic code; there is no human rating.
 
 ### Next steps
 
-| Member | Task | Next |
-|---|---|---|
-| Asad Ullah Waraich | T6, T4 | A constraint solver on the GNN probabilities (common axis for mirrored pairs, gate side after placement, separate row and column pitch), and a maze router with bend and crossing costs. Targets: S_rel toward the oracle's 0.86, symmetry offset toward 0.9, crossings toward 1.8 (the human drawings). |
-| Boyu Yang | T3, T5 | Level 1 layered layout and rule-based constraints in the prediction format of `docs/GNN.md` 6, so that rules and GNN share the solver and router. |
-| Yicheng Qian | T1, T2 | Mirrored pairs as input of `scripts/evaluate.py`, the open choices of METRICS 6, and a training path for block devices (Core40 has op-amp blocks, the gallery has none). |
-| Guangyu Chen | T7, T8 | Gate side relative to the partner of a pair, more training circuit families, the license check of the other gallery sources, a pretext task closer to placement. |
+`docs/TASKS.md` gives each task in detail: the interface, the steps, the numbers to beat and the commands to check them.
+
+| Member | Task | Next | Done when (Core40) |
+|---|---|---|---|
+| Asad Ullah Waraich | T6 solver | `schemgen.solver.solve_placement`: CP-SAT on the probabilities of the prediction file (confident relations hard, the rest soft), one axis per group of mirrored pairs, separate row and column pitch, gate side after placement, wirelength and area in the objective | s_rel ≥ 0.60 (now 0.522), symmetry offset ≤ 2.0 (4.49), mirrored pairs ≥ 0.85 (0.36), area ≤ 15 (31.5), valid 100 % |
+| Asad Ullah Waraich | T4 router | `schemgen.router.route`: A* Steiner trees on a grid of 10 with bend and crossing costs, mirrored routing of mirrored pairs, rip-up and reroute, labels only as a fallback and for long bias nets; a renderer with real symbols | crossings ≤ 2.5 (4.93), labels ≤ 5 per drawing (9.8), bends ≤ 10 (11.2), valid 100 % |
+| Boyu Yang | T3 Level 1 | `layered_placement`: rows along the supply-to-ground path, barycentre ordering in each row, default orientations; netlistsvg and netlist2image as external baselines | valid 100 %, s_rel above the grid (0.271) with fewer labels (21.2) |
+| Boyu Yang | T5 rules | the 18 blocks of AMSchem Table I plus BJT pairs, cross-coupled pairs and dividers, matched with networkx `GraphMatcher`; constraints written as a prediction file, so rules and GNN share the solver and router | coverage ≥ 80 % of MOS devices, mirrored-pair precision ≥ 0.8; rows rules, GNN, GNN + rules |
+| Yicheng Qian | T1, T2 | `evaluate.py --pairs`; the extra metrics of `evaluate_gnn_core40.py` and a label count moved into `schemgen.evaluate`; pytest for the labels, the oracle drawings and the prediction file; block devices in the training path; METRICS 6 decisions | pytest passes, METRICS v5, symmetry metrics in `evaluate.py` |
+| Guangyu Chen | T7, T8 | gate side relative to the partner of a pair, calibration of the probabilities, more data (other gallery sources after a license check, synthetic circuits), a pretext task closer to placement, reruns through T4 and T6 | the final comparison of `docs/TASKS.md` 7 |
 
 ## Layout
 

@@ -202,6 +202,8 @@ The Core40 benchmark and the AMSchem outputs are downloaded as in the README, se
 
 ## 7. Next steps
 
+`docs/TASKS.md` gives each task in detail (interface, steps, numbers to beat, commands). In short:
+
 | Member | Task | What to do next |
 |---|---|---|
 | Asad Ullah Waraich | T6 placement solver | Replace `place_from_predictions` with a constraint solver (for example CP-SAT) that reads the probabilities of `docs/GNN.md` 6: confident `h3`/`v3` relations as hard constraints, the rest as weighted soft ones; a common vertical axis for every predicted mirrored pair (`sym`); the gate side decided after placement (3.4); separate row and column pitches. Target: close the S_rel gap to the oracle (0.52 against 0.86) and the symmetry offset (4.5 against 0.9 for the human drawings). |
