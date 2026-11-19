@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="328" viewBox="0 0 420 328" font-family="Helvetica, Arial, sans-serif">
+<rect width="420" height="328" fill="white"/>
+<text x="8" y="17" font-size="14" font-weight="bold">oracle labels + simple layout</text>
+<polyline points="42.7,226.2 178.0,226.2 178.0,268.9" fill="none" stroke="#1f4e79" stroke-width="1.00"/>
+<polyline points="178.0,268.9 313.2,268.9 313.2,226.2" fill="none" stroke="#1f4e79" stroke-width="1.00"/>
+<polyline points="256.3,83.8 313.2,83.8 313.2,197.7" fill="none" stroke="#1f4e79" stroke-width="1.00"/>
+<polyline points="42.7,197.7 99.7,197.7 99.7,83.8" fill="none" stroke="#1f4e79" stroke-width="1.00"/>
+<polyline points="99.7,83.8 121.0,83.8 121.0,69.6" fill="none" stroke="#1f4e79" stroke-width="1.00"/>
+<polyline points="121.0,69.6 234.9,69.6" fill="none" stroke="#1f4e79" stroke-width="1.00"/>
+<rect x="170.8" y="268.9" width="14.2" height="28.5" fill="#f3f3f3" stroke="#333" stroke-width="1.00"/>
+<text x="178.0" y="285.8" font-size="8.0" text-anchor="middle">ISS</text>
+<circle cx="178.0" cy="268.9" r="1.6" fill="#333"/>
+<circle cx="178.0" cy="297.4" r="1.6" fill="#333"/>
+<rect x="234.9" y="55.3" width="28.5" height="28.5" fill="#f3f3f3" stroke="#333" stroke-width="1.00"/>
+<line x1="234.9" y1="69.6" x2="249.2" y2="69.6" stroke="#c00000" stroke-width="1.00"/>
+<text x="249.2" y="72.2" font-size="8.0" text-anchor="middle">M4</text>
+<circle cx="256.3" cy="83.8" r="1.6" fill="#333"/>
+<circle cx="234.9" cy="69.6" r="1.6" fill="#333"/>
+<circle cx="256.3" cy="55.3" r="1.6" fill="#333"/>
+<rect x="21.4" y="197.7" width="28.5" height="28.5" fill="#f3f3f3" stroke="#333" stroke-width="1.00"/>
+<line x1="21.4" y1="211.9" x2="35.6" y2="211.9" stroke="#c00000" stroke-width="1.00"/>
+<text x="35.6" y="214.6" font-size="8.0" text-anchor="middle">M1</text>
+<circle cx="42.7" cy="197.7" r="1.6" fill="#333"/>
+<circle cx="21.4" cy="211.9" r="1.6" fill="#333"/>
+<circle cx="42.7" cy="226.2" r="1.6" fill="#333"/>
+<rect x="384.4" y="126.5" width="14.2" height="28.5" fill="#f3f3f3" stroke="#333" stroke-width="1.00"/>
+<text x="391.5" y="143.4" font-size="8.0" text-anchor="middle">CL</text>
+<circle cx="391.5" cy="155.0" r="1.6" fill="#333"/>
+<circle cx="391.5" cy="126.5" r="1.6" fill="#333"/>
+<rect x="306.1" y="197.7" width="28.5" height="28.5" fill="#f3f3f3" stroke="#333" stroke-width="1.00"/>
+<line x1="334.6" y1="211.9" x2="320.3" y2="211.9" stroke="#c00000" stroke-width="1.00"/>
+<text x="320.3" y="214.6" font-size="8.0" text-anchor="middle">M2</text>
+<circle cx="313.2" cy="197.7" r="1.6" fill="#333"/>
+<circle cx="334.6" cy="211.9" r="1.6" fill="#333"/>
+<circle cx="313.2" cy="226.2" r="1.6" fill="#333"/>
+<rect x="92.5" y="55.3" width="28.5" height="28.5" fill="#f3f3f3" stroke="#333" stroke-width="1.00"/>
+<line x1="121.0" y1="69.6" x2="106.8" y2="69.6" stroke="#c00000" stroke-width="1.00"/>
+<text x="106.8" y="72.2" font-size="8.0" text-anchor="middle">M3</text>
+<circle cx="99.7" cy="83.8" r="1.6" fill="#333"/>
+<circle cx="121.0" cy="69.6" r="1.6" fill="#333"/>
+<circle cx="99.7" cy="55.3" r="1.6" fill="#333"/>
+<rect x="170.8" y="297.4" width="14.2" height="10.0" fill="#2e7d32" opacity="0.35"/>
+<rect x="384.4" y="155.0" width="14.2" height="10.0" fill="#2e7d32" opacity="0.35"/>
+<rect x="249.2" y="45.4" width="14.2" height="10.0" fill="#c62828" opacity="0.35"/>
+<rect x="92.5" y="45.4" width="14.2" height="10.0" fill="#c62828" opacity="0.35"/>
+<text x="260.5" y="79.5" font-size="7.2" fill="#6a1b9a">Vout</text>
+<text x="395.8" y="122.2" font-size="7.2" fill="#6a1b9a">Vout</text>
+<text x="25.6" y="207.7" font-size="7.2" fill="#6a1b9a">Vin1</text>
+<text x="338.8" y="207.7" font-size="7.2" fill="#6a1b9a">Vin2</text>
+</svg>

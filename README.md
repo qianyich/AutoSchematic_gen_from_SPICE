@@ -2,8 +2,9 @@
 
 Code for the EECE7398 final project (team 5): automatic schematic generation from SPICE netlists.
 
-This repository holds the netlist readers (T1), the schematic file format, and the checker and metrics (T2).
-The placement, routing and learning tasks (T3 to T8) build on them.
+This repository holds the netlist readers (T1), the schematic file format, the checker and metrics (T2),
+and a first version of the placement GNN (T7, T8) with the simplest placer and router.
+The placement, routing and rule tasks (T3 to T6) build on them.
 
 ## Status
 
@@ -18,15 +19,20 @@ The placement, routing and learning tasks (T3 to T8) build on them.
 | Agreement with a reference, as in AMSchem (T2) | `schemgen.agreement` | Done. Scores the 40 published AMSchem outputs (METRICS 7.1). |
 | Analog Canvas converter | `schemgen.analog_canvas` | Done. Converts all downloaded gallery drawings. |
 | GeometryIR converter | `schemgen.geometry_ir`, `schemgen.core40` | Done. Converts all 40 Core40 references and all 40 AMSchem outputs. |
+| Placement GNN: graphs and labels (T7) | `schemgen.gnn_data` | First version. 2,499 training and 283 validation cells from the gallery, 40 Core40 test cases. |
+| Placement GNN: model and training (T8) | `schemgen.gnn` | First version. Best mean macro-F1: 0.73 on validation, 0.60 on Core40 (docs/GNN_REPORT.md). |
+| Simplest placer and router | `schemgen.simple_layout` | First version, to be replaced by T6 and T4. All 40 Core40 drawings are valid; S_rel 0.52. |
 
 ## Documents
 
 - `docs/FORMAT.md`: the circuit graph and the schematic file format. Read it before you write a placer, a router or a renderer.
 - `docs/METRICS.md`: what the checker tests and how each metric is computed. Section 7 defines the AMSchem scores.
+- `docs/GNN.md`: the placement GNN: inputs, labels, model, training, the prediction file, the simple placer and router, and the metrics of the experiments.
+- `docs/GNN_REPORT.md`: the experiments of the GNN, their results and the next steps of each task.
 
 ## Setup
 
-Python 3.10 or newer. The package has no dependencies.
+Python 3.10 or newer. The package has no dependencies, except the GNN part, which needs PyTorch and networkx (`pip install -e .[gnn]`).
 Run every command from the project folder.
 
 ```bash
@@ -262,11 +268,126 @@ s_rel         0.8216  0.6909  0.7993  0.7523
 s_orient      0.8538  0.7655  0.7698  0.7950
 ```
 
+## Placement GNN (T7, T8)
+
+`docs/GNN.md` defines everything below. `docs/GNN_REPORT.md` has the full results.
+
+### Input and output
+
+```
+netlist --(read_spice / read_spectre)--> Cell --(gnn_data.circuit_graph)--> device-net graph
+        --(schemgen.gnn, PlacementGNN)--> probabilities --(simple_layout)--> Schematic --(agreement, metrics)--> scores
+```
+
+- Input of the GNN: the graph of one cell. Devices with their kind; nets with three flags (port, supply, ground); one edge per pin, typed by its role (gate of a MOS, pin 1 of a resistor, ...). No names and no coordinates.
+- Output: class probabilities of five heads, written by `train_gnn.py predict` as one JSON file (`docs/GNN.md` 6):
+
+| Head | Per | Classes |
+|---|---|---|
+| `orient` | device | 16 orientation classes: direction × side of the gate, the classes of S_orient |
+| `rel` | device pair | left, right, above, below: the relation of S_rel |
+| `h3` | device pair | left, same column, right |
+| `v3` | device pair | above, same row, below |
+| `sym` | device pair | mirrored pair or not |
+
+- Labels: read from a correct drawing of the cell with the rules of `schemgen.agreement`, so the targets are what S_rel and S_orient measure.
+- The simple placer turns the probabilities into grid positions and orientations; the simple router draws L-shaped wires and labels whatever it cannot wire, so every drawing is consistent.
+
+### Data and weights
+
+| What | Where on ie4090 | Hugging Face (private) |
+|---|---|---|
+| training set (2,499 cells, 38,321 devices) and validation set (283 cells) | `data/gnn/train.jsonl`, `data/gnn/val.jsonl` | dataset [`GvineQQ/schemgen-gnn-data`](https://huggingface.co/datasets/GvineQQ/schemgen-gnn-data) |
+| converted gallery drawings and netlists | `data/schematics/analoggenie/`, `data/analog_canvas/analoggenie/` | same dataset: `analoggenie_schematics.tar.gz`, `analoggenie_netlists_spice.jsonl` |
+| test set: the 40 Core40 cases | `data/gnn/test_core40.jsonl`, `data/amschem/core40/` | not uploaded: the benchmark states no license. Download it as in [Data](#data) and run `scripts/build_gnn_dataset.py`. |
+| model weights, metrics and per-case scores of every run (7 configurations × 3 seeds, 6 pretrained encoders) | `data/runs/`, `data/results/gnn/` | model [`GvineQQ/schemgen-placement-gnn`](https://huggingface.co/GvineQQ/schemgen-placement-gnn) |
+
+On ie4090 the project is `/media/cgy/disk1/EECE7398_DL/Final_Project`, and its `data/` links to `/media/cgy/disk1/data/schemgen`.
+The training data is the AnalogGenie source of the gallery only (MIT). No gallery cell is isomorphic to a Core40 circuit.
+
+### Run
+
+The schemgen modules need Python 3.10+. The training needs PyTorch on any Python 3.9+, because `schemgen.gnn` imports no other schemgen module.
+On ie4090: `DATA_PY=~/anaconda3/bin/python` (3.11) and `TORCH_PY=~/anaconda3/envs/torchtutorial/bin/python` (3.9).
+
+```bash
+python scripts/build_gnn_dataset.py
+```
+
+```bash
+python scripts/train_gnn.py supervised --out data/runs/supervised_balanced_s0 --loss balanced --seed 0
+```
+
+```bash
+python scripts/train_gnn.py predict --ckpt data/runs/supervised_balanced_s0/best.pt --out data/runs/supervised_balanced_s0/pred_core40.json
+```
+
+```bash
+python scripts/generate_core40.py --predictions data/runs/supervised_balanced_s0/pred_core40.json --out data/schematics/gnn/supervised_balanced_s0
+```
+
+```bash
+python scripts/evaluate_gnn_core40.py --schematics data/schematics/gnn/supervised_balanced_s0 --out data/results/gnn/supervised_balanced_s0.csv --summary data/results/gnn/supervised_balanced_s0.json
+```
+
+```bash
+TORCH_PY=... DATA_PY=... bash scripts/run_gnn_experiments.sh 0
+```
+
+```bash
+python scripts/summarize_gnn_runs.py
+```
+
+- `build_gnn_dataset.py` writes `data/gnn/`: graphs and labels of the gallery drawings and of the Core40 references.
+- `train_gnn.py` has three commands: `supervised` (`--loss plain|balanced`, `--init` a pretrained encoder, `--freeze-encoder`), `pretrain` (contrastive, `--negatives generated|inbatch`) and `predict`.
+- `generate_core40.py` draws the 40 cases from predictions, or with `--mode grid` (no model) or `--mode oracle` (the reference labels). `--gate-rule` sets the gate side of mirrored pairs after placement.
+- `evaluate_gnn_core40.py` gives the AMSchem scores and the layout metrics of every case.
+- `run_gnn_experiments.sh SEED` runs every configuration of one seed; `summarize_gnn_runs.py` writes the tables of `docs/gnn_results.md`.
+- `render_schematic_svg.py` draws a schematic file as a simple SVG picture.
+
+### Metrics
+
+All metrics are deterministic code; there is no human rating.
+
+| Metric | What it measures | Better |
+|---|---|---|
+| macro-F1 per head | mean F1 over the classes, so rare classes ("same", mirrored) count as much as common ones | higher |
+| `valid` | share of drawings with no error and no inconsistency, every pin drawn, no touching nets, Manhattan wires, no wire through an unrelated device (METRICS 7) | higher |
+| `s_rel`, `s_orient` | agreement with the Core40 reference on the relation of each device pair and the orientation of each device (METRICS 7) | higher |
+| `s_cross`, `s_bend` | closeness of the crossing and bend counts to those of the reference (METRICS 7) | higher |
+| crossings, bends | counts of the drawing (METRICS 3) | lower |
+| symmetry offset | distance of the reference's mirrored pairs from a mirror image about one axis, in device heights (METRICS 3.1) | lower |
+| signal flow | share of input-to-output paths that run left to right (METRICS 3.2) | higher |
+
+### Results (Core40, mean of 3 seeds)
+
+| Method | valid % | s_rel | s_orient | crossings | symmetry offset |
+|---|---|---|---|---|---|
+| grid, no model | 100 | 0.271 | 0.675 | 0.25 | 3.11 |
+| **GNN, supervised, class-weighted** | 100 | **0.522** | 0.657 | 4.93 | 4.49 |
+| GNN, supervised, plain | 100 | 0.508 | 0.665 | 5.85 | 5.19 |
+| GNN, contrastive pretraining with generated negatives, frozen encoder | 100 | 0.423 | 0.695 | 8.41 | 5.86 |
+| reference labels with the same placer (oracle) | 100 | 0.861 | 0.998 | 1.43 | 2.12 |
+| AMSchem published outputs | 100 | 0.752 | 0.795 | 6.83 | 1.41 |
+
+- The supervised GNN doubles S_rel over the grid. Contrastive pretraining with generated negatives does not help: a frozen pretrained encoder is no better than a frozen random one.
+- S_orient stays at the level of default orientations: the gate side of a symmetric pair cannot be read from the netlist and must be chosen by the placer.
+- The largest gaps are in placement and routing: the oracle row shows what a better use of the same predictions can reach.
+
+### Next steps
+
+| Member | Task | Next |
+|---|---|---|
+| Asad Ullah Waraich | T6, T4 | A constraint solver on the GNN probabilities (common axis for mirrored pairs, gate side after placement, separate row and column pitch), and a maze router with bend and crossing costs. Targets: S_rel toward the oracle's 0.86, symmetry offset toward 0.9, crossings toward 1.8 (the human drawings). |
+| Boyu Yang | T3, T5 | Level 1 layered layout and rule-based constraints in the prediction format of `docs/GNN.md` 6, so that rules and GNN share the solver and router. |
+| Yicheng Qian | T1, T2 | Mirrored pairs as input of `scripts/evaluate.py`, the open choices of METRICS 6, and a training path for block devices (Core40 has op-amp blocks, the gallery has none). |
+| Guangyu Chen | T7, T8 | Gate side relative to the partner of a pair, more training circuit families, the license check of the other gallery sources, a pretext task closer to placement. |
+
 ## Layout
 
 ```
-src/schemgen/   the package
-scripts/        download, conversion and evaluation
-docs/           FORMAT.md and METRICS.md
+src/schemgen/   the package; schemgen.gnn is the PyTorch part
+scripts/        download, conversion, training, drawing and evaluation
+docs/           FORMAT.md, METRICS.md, GNN.md, GNN_REPORT.md and the result tables and figures
 data/           downloaded and generated data, not in the repository
 ```

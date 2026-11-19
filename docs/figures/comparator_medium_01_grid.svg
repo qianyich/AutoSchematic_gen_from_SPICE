@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="368" viewBox="0 0 420 368" font-family="Helvetica, Arial, sans-serif">
+<rect width="420" height="368" fill="white"/>
+<text x="8" y="17" font-size="14" font-weight="bold">grid, no model</text>
+<polyline points="31.5,196.2 31.5,322.2 52.5,322.2" fill="none" stroke="#1f4e79" stroke-width="1.26"/>
+<polyline points="378.0,217.2 367.5,217.2 367.5,280.2" fill="none" stroke="#1f4e79" stroke-width="1.26"/>
+<polyline points="157.5,322.2 168.0,322.2 168.0,217.2" fill="none" stroke="#1f4e79" stroke-width="1.26"/>
+<polyline points="273.0,175.2 346.5,175.2 346.5,196.2" fill="none" stroke="#1f4e79" stroke-width="1.26"/>
+<rect x="31.5" y="70.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="31.5" y1="91.2" x2="52.5" y2="91.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="52.5" y="94.4" font-size="9.5" text-anchor="middle">M5</text>
+<circle cx="63.0" cy="70.2" r="2.0" fill="#333"/>
+<circle cx="31.5" cy="91.2" r="2.0" fill="#333"/>
+<circle cx="63.0" cy="112.2" r="2.0" fill="#333"/>
+<rect x="136.5" y="70.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="136.5" y1="91.2" x2="157.5" y2="91.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="157.5" y="94.4" font-size="9.5" text-anchor="middle">Mg</text>
+<circle cx="168.0" cy="70.2" r="2.0" fill="#333"/>
+<circle cx="136.5" cy="91.2" r="2.0" fill="#333"/>
+<circle cx="168.0" cy="112.2" r="2.0" fill="#333"/>
+<rect x="241.5" y="70.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="241.5" y1="91.2" x2="262.5" y2="91.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="262.5" y="94.4" font-size="9.5" text-anchor="middle">M6</text>
+<circle cx="273.0" cy="112.2" r="2.0" fill="#333"/>
+<circle cx="241.5" cy="91.2" r="2.0" fill="#333"/>
+<circle cx="273.0" cy="70.2" r="2.0" fill="#333"/>
+<rect x="346.5" y="70.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="346.5" y1="91.2" x2="367.5" y2="91.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="367.5" y="94.4" font-size="9.5" text-anchor="middle">M4</text>
+<circle cx="378.0" cy="70.2" r="2.0" fill="#333"/>
+<circle cx="346.5" cy="91.2" r="2.0" fill="#333"/>
+<circle cx="378.0" cy="112.2" r="2.0" fill="#333"/>
+<rect x="31.5" y="175.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="31.5" y1="196.2" x2="52.5" y2="196.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="52.5" y="199.4" font-size="9.5" text-anchor="middle">M7</text>
+<circle cx="63.0" cy="217.2" r="2.0" fill="#333"/>
+<circle cx="31.5" cy="196.2" r="2.0" fill="#333"/>
+<circle cx="63.0" cy="175.2" r="2.0" fill="#333"/>
+<rect x="136.5" y="175.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="136.5" y1="196.2" x2="157.5" y2="196.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="157.5" y="199.4" font-size="9.5" text-anchor="middle">M2</text>
+<circle cx="168.0" cy="217.2" r="2.0" fill="#333"/>
+<circle cx="136.5" cy="196.2" r="2.0" fill="#333"/>
+<circle cx="168.0" cy="175.2" r="2.0" fill="#333"/>
+<rect x="241.5" y="175.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="241.5" y1="196.2" x2="262.5" y2="196.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="262.5" y="199.4" font-size="9.5" text-anchor="middle">Mcomp</text>
+<circle cx="273.0" cy="175.2" r="2.0" fill="#333"/>
+<circle cx="241.5" cy="196.2" r="2.0" fill="#333"/>
+<circle cx="273.0" cy="217.2" r="2.0" fill="#333"/>
+<rect x="346.5" y="175.2" width="42.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<line x1="346.5" y1="196.2" x2="367.5" y2="196.2" stroke="#c00000" stroke-width="1.26"/>
+<text x="367.5" y="199.4" font-size="9.5" text-anchor="middle">M3</text>
+<circle cx="378.0" cy="217.2" r="2.0" fill="#333"/>
+<circle cx="346.5" cy="196.2" r="2.0" fill="#333"/>
+<circle cx="378.0" cy="175.2" r="2.0" fill="#333"/>
+<rect x="42.0" y="280.2" width="21.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<text x="52.5" y="304.3" font-size="9.5" text-anchor="middle">C3</text>
+<circle cx="52.5" cy="280.2" r="2.0" fill="#333"/>
+<circle cx="52.5" cy="322.2" r="2.0" fill="#333"/>
+<rect x="147.0" y="280.2" width="21.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<text x="157.5" y="304.3" font-size="9.5" text-anchor="middle">C1</text>
+<circle cx="157.5" cy="280.2" r="2.0" fill="#333"/>
+<circle cx="157.5" cy="322.2" r="2.0" fill="#333"/>
+<rect x="252.0" y="280.2" width="21.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<text x="262.5" y="304.3" font-size="9.5" text-anchor="middle">Cload</text>
+<circle cx="262.5" cy="280.2" r="2.0" fill="#333"/>
+<circle cx="262.5" cy="322.2" r="2.0" fill="#333"/>
+<rect x="357.0" y="280.2" width="21.0" height="42.0" fill="#f3f3f3" stroke="#333" stroke-width="1.26"/>
+<text x="367.5" y="304.3" font-size="9.5" text-anchor="middle">C2</text>
+<circle cx="367.5" cy="280.2" r="2.0" fill="#333"/>
+<circle cx="367.5" cy="322.2" r="2.0" fill="#333"/>
+<rect x="52.5" y="112.2" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="157.5" y="112.2" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="367.5" y="112.2" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="42.0" y="265.5" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="147.0" y="265.5" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="252.0" y="322.2" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="357.0" y="322.2" width="21.0" height="14.7" fill="#2e7d32" opacity="0.35"/>
+<rect x="262.5" y="55.5" width="21.0" height="14.7" fill="#c62828" opacity="0.35"/>
+<rect x="52.5" y="160.5" width="21.0" height="14.7" fill="#c62828" opacity="0.35"/>
+<rect x="157.5" y="160.5" width="21.0" height="14.7" fill="#c62828" opacity="0.35"/>
+<rect x="367.5" y="160.5" width="21.0" height="14.7" fill="#c62828" opacity="0.35"/>
+<text x="37.8" y="189.9" font-size="8.5" fill="#6a1b9a">net6</text>
+<text x="69.3" y="63.9" font-size="8.5" fill="#6a1b9a">net6</text>
+<text x="279.3" y="105.9" font-size="8.5" fill="#6a1b9a">net6</text>
+<text x="37.8" y="84.9" font-size="8.5" fill="#6a1b9a">net9</text>
+<text x="373.8" y="273.9" font-size="8.5" fill="#6a1b9a">net9</text>
+<text x="384.3" y="63.9" font-size="8.5" fill="#6a1b9a">net9</text>
+<text x="69.3" y="210.9" font-size="8.5" fill="#6a1b9a">Vout</text>
+<text x="174.3" y="63.9" font-size="8.5" fill="#6a1b9a">Vout</text>
+<text x="268.8" y="273.9" font-size="8.5" fill="#6a1b9a">Vout</text>
+<text x="142.8" y="84.9" font-size="8.5" fill="#6a1b9a">RST_1</text>
+<text x="247.8" y="84.9" font-size="8.5" fill="#6a1b9a">RST_2</text>
+<text x="352.8" y="84.9" font-size="8.5" fill="#6a1b9a">RST_4</text>
+<text x="163.8" y="315.9" font-size="8.5" fill="#6a1b9a">net5</text>
+<text x="279.3" y="168.9" font-size="8.5" fill="#6a1b9a">net5</text>
+<text x="142.8" y="189.9" font-size="8.5" fill="#6a1b9a">RST_3</text>
+<text x="247.8" y="189.9" font-size="8.5" fill="#6a1b9a">Vsense</text>
+<text x="279.3" y="210.9" font-size="8.5" fill="#6a1b9a">Vramp</text>
+</svg>
