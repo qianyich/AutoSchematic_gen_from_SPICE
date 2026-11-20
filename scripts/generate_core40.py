@@ -12,6 +12,8 @@ Modes
 --placer solver      place with the T6 CP-SAT solver (schemgen.solver) instead of the simple placer;
                      settings from --config (default configs/layout.json), overridden by --set KEY=VALUE.
                      Writes <out>/solver_log.json with the status and dropped constraints of each case.
+--router grid        route with the T4 grid router (schemgen.router) instead of the simple router;
+                     settings from the "router" section of --config, overridden by --router-set KEY=VALUE.
 
 Writes <out>/<case>.json for each case. Score them with scripts/evaluate_gnn_core40.py.
 
@@ -33,7 +35,12 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))  # run without installation
 from schemgen.core40 import list_cases  # noqa: E402
 from schemgen.gnn.records import load_records  # noqa: E402
 from schemgen.schematic import save_schematic  # noqa: E402
-from schemgen.simple_layout import apply_gate_rule, generate, one_hot_prediction, place_from_predictions, place_grid  # noqa: E402
+from schemgen.simple_layout import PITCH, apply_gate_rule, generate, one_hot_prediction, place_from_predictions, place_grid, place_symbol, realize  # noqa: E402
+
+
+def _placed(netlist, xy: dict, frames: dict) -> list:
+    """The symbols of the top cell at the given points and (rotation, mirror) frames."""
+    return [place_symbol(d.name, d.kind, d.pins, xy[k], *frames[k]) for k, d in enumerate(netlist.top_cell.devices)]
 
 
 def main() -> int:
@@ -47,7 +54,20 @@ def main() -> int:
     parser.add_argument("--placer", choices=["simple", "solver"], default="simple")
     parser.add_argument("--config", type=Path, help="shared layout config (default configs/layout.json)")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="override solver settings")
+    parser.add_argument("--router", choices=["simple", "grid"], default="simple")
+    parser.add_argument("--router-set", nargs="*", default=[], metavar="KEY=VALUE", help="override router settings")
     args = parser.parse_args()
+    router_options = None
+    if args.router == "grid":
+        from schemgen.router import RouterOptions, schematic_from_devices
+
+        router_options = RouterOptions.from_config(
+            args.config, **{k: json.loads(v) for k, v in (item.split("=", 1) for item in args.router_set)}
+        )
+
+    def drawn(netlist, name, placed):
+        """The schematic of placed devices, with the chosen router."""
+        return schematic_from_devices(netlist, name, placed, router_options)
     if args.placer == "solver":
         if args.mode == "grid":
             parser.error("--placer solver needs predictions: --mode gnn or --mode oracle")
@@ -83,13 +103,23 @@ def main() -> int:
             if args.placer == "solver":
                 positions, report = solve(netlist.top_cell, prediction, options)
                 log["cases"][case.name] = report.__dict__
-                save_schematic(generate_from_positions(netlist, case.name, positions), args.out / f"{case.name}.json")
+                if router_options is None:
+                    schematic = generate_from_positions(netlist, case.name, positions)
+                else:
+                    schematic = drawn(netlist, case.name, _placed(netlist, {k: (v[0], v[1]) for k, v in positions.items()},
+                                                                   {k: (v[2], v[3]) for k, v in positions.items()}))
+                save_schematic(schematic, args.out / f"{case.name}.json")
                 count += 1
                 continue
             cells, orient = place_from_predictions(prediction)
             if args.gate_rule:
                 orient = apply_gate_rule(netlist.top_cell, prediction, cells, orient)
-        save_schematic(generate(netlist, case.name, cells, orient), args.out / f"{case.name}.json")
+        if router_options is None:
+            schematic = generate(netlist, case.name, cells, orient)
+        else:
+            frames = {k: realize(d.name, d.kind, d.pins, (orient or {}).get(k)) for k, d in enumerate(devices)}
+            schematic = drawn(netlist, case.name, _placed(netlist, {k: (c * PITCH, r * PITCH) for k, (c, r) in cells.items()}, frames))
+        save_schematic(schematic, args.out / f"{case.name}.json")
         count += 1
     if args.placer == "solver":
         (args.out / "solver_log.json").write_text(json.dumps(log, indent=1) + "\n", encoding="utf-8")

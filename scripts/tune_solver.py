@@ -47,7 +47,7 @@ def _parse_value(value: str):
 
 
 def score_cell(job: tuple) -> dict:
-    record, prediction, netlist_text, reference_path, options, placer = job
+    record, prediction, netlist_text, reference_path, options, placer, router_options = job
     entry, cell_name = record["id"].split(":", 1)
     netlist = read_spice(netlist_text, top=cell_name)
     reference = load_schematic(reference_path).cells[cell_name]
@@ -58,7 +58,15 @@ def score_cell(job: tuple) -> dict:
         schematic, dropped, seconds = generate(netlist, record["id"], cells, orient), 0, 0.0
     else:
         positions, report = solve(netlist.top_cell, prediction, options)
-        schematic, dropped, seconds = generate_from_positions(netlist, record["id"], positions), len(report.dropped), report.seconds
+        if router_options is None:
+            schematic = generate_from_positions(netlist, record["id"], positions)
+        else:
+            from schemgen.router import schematic_from_devices
+            from schemgen.simple_layout import place_symbol
+
+            placed = [place_symbol(d.name, d.kind, d.pins, positions[k][:2], *positions[k][2:]) for k, d in enumerate(netlist.top_cell.devices)]
+            schematic = schematic_from_devices(netlist, record["id"], placed, router_options)
+        dropped, seconds = len(report.dropped), report.seconds
     drawing = schematic.cells[netlist.top]
     heights = [d.box[3] - d.box[1] for d in drawing.devices if d.box[3] > d.box[1]]
     height = statistics.median(heights) if heights else 1.0
@@ -91,6 +99,8 @@ def main() -> int:
     parser.add_argument("--netlists", type=Path, default=PROJECT_ROOT / "data" / "analog_canvas" / "analoggenie" / "netlists_spice.jsonl")
     parser.add_argument("--drawings", type=Path, default=PROJECT_ROOT / "data" / "schematics" / "analoggenie")
     parser.add_argument("--placer", choices=["solver", "simple"], default="solver")
+    parser.add_argument("--router", choices=["simple", "grid"], default="simple")
+    parser.add_argument("--router-set", nargs="*", default=[], metavar="KEY=VALUE")
     parser.add_argument("--oracle", action="store_true", help="use the labels of the records instead of the predictions")
     parser.add_argument("--sample", type=int, default=0, help="score a fixed random subset of this many cells (0: all)")
     parser.add_argument("--seed", type=int, default=0)
@@ -104,6 +114,11 @@ def main() -> int:
     overrides = {key: _parse_value(value) for key, value in (item.split("=", 1) for item in args.set)}
     overrides.setdefault("workers", 1)  # one CP-SAT worker per process
     options = SolverOptions.from_config(args.config, **overrides)
+    router_options = None
+    if args.router == "grid":
+        from schemgen.router import RouterOptions
+
+        router_options = RouterOptions.from_config(args.config, **{k: _parse_value(v) for k, v in (i.split("=", 1) for i in args.router_set)})
 
     records = [json.loads(line) for line in args.records.read_text(encoding="utf-8").splitlines() if line.strip()]
     if args.sample:
@@ -119,7 +134,7 @@ def main() -> int:
         if line.strip():
             item = json.loads(line)
             netlists[item["id"]] = item["netlist"]
-    jobs = [(r, predictions[r["id"]], netlists[r["id"].split(":")[0]], args.drawings / f"{r['id'].split(':')[0]}.json", options, args.placer) for r in records]
+    jobs = [(r, predictions[r["id"]], netlists[r["id"].split(":")[0]], args.drawings / f"{r['id'].split(':')[0]}.json", options, args.placer, router_options) for r in records]
 
     with ProcessPoolExecutor(max_workers=args.processes) as pool:
         rows = list(pool.map(score_cell, jobs))

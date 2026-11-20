@@ -22,6 +22,18 @@
     "seed": 0
   },
   "router": {
-    "grid": 10
+    "grid": 10,
+    "keepout": 0,
+    "bend_cost": 3.0,
+    "cross_cost": 20.0,
+    "rounds": 5,
+    "port_markers": true,
+    "stub": 30,
+    "border": 100,
+    "max_expansions": 60000,
+    "label_budget": 0,
+    "label_per_device": 0.6,
+    "label_min_crossings": 1,
+    "label_min_length": 40
   }
 }
