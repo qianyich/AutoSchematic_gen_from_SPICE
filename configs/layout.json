@@ -1,0 +1,27 @@
+{
+  "_comment": "One file for every placement and routing setting, so that every compared method runs with the same budget (reviewer requirement). Lengths are schematic units; the grid is 10. See docs/SOLVER.md.",
+  "solver": {
+    "grid": 10,
+    "margin": 20,
+    "pitch_x": 80,
+    "pitch_y": 80,
+    "hard_p": 0.9,
+    "soft_p": 0.5,
+    "sym_hard_p": 0.9,
+    "sym_soft_p": 0.5,
+    "weight_scale": 10.0,
+    "use_rel": false,
+    "rel_weight": 1.0,
+    "lambda_wl": 1.0,
+    "lambda_area": 2.0,
+    "lambda_axis": 2.0,
+    "lambda_rail": 0.0,
+    "gate_side": "wire",
+    "time_limit": 10.0,
+    "workers": 8,
+    "seed": 0
+  },
+  "router": {
+    "grid": 10
+  }
+}
