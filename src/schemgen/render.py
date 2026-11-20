@@ -44,7 +44,10 @@ TWO_PIN_KINDS = ("resistor", "capacitor", "inductor", "diode", "vsource", "isour
 
 @dataclass
 class RenderOptions:
-    width: int = 900  # pixels; the height follows the drawing
+    width: int = 900  # pixels; sets the title size, and the picture size when fixed_size is set
+    # False: no width or height in the file, so the picture fills whatever shows it (a browser
+    # window, an <img> of any width). True: a fixed width x height in pixels, e.g. for a report figure.
+    fixed_size: bool = False
     title: str | None = None
     device_names: bool = True
     supply_names: bool = True
@@ -626,8 +629,9 @@ def render_drawing(drawing: Drawing, options: RenderOptions | None = None, conve
         head.append(f'<text x="{_n(vx + 10 / scale)}" y="{_n(vy + 19 / scale)}" font-size="{_n(15 / scale)}" '
                     f'font-weight="bold" fill="{options.ink}">{html.escape(options.title)}</text>')
     height = max(1, round(vh * scale))
+    size = f'width="{options.width}" height="{height}" ' if options.fixed_size else ""
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{options.width}" height="{height}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" {size}'
         f'viewBox="{_n(vx)} {_n(vy)} {_n(vw)} {_n(vh)}" font-family="Helvetica, Arial, sans-serif">',
         f'<rect x="{_n(vx)}" y="{_n(vy)}" width="{_n(vw)}" height="{_n(vh)}" fill="{options.background}"/>',
         *head,

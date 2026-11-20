@@ -74,7 +74,7 @@ table {{ border-collapse: collapse; }}
 th, td {{ border: 1px solid #ddd; padding: 6px; vertical-align: top; background: #fff; }}
 thead th {{ position: sticky; top: 0; background: #f0f0f0; z-index: 1; }}
 tbody th {{ text-align: left; white-space: nowrap; }}
-img {{ width: {options.width}px; max-width: calc((100vw - 200px) / {len(pairs)}); height: auto; display: block; }}
+img {{ width: {options.width}px; max-width: calc((100vw - 260px) / {len(pairs)}); height: auto; display: block; }}
 small {{ color: #666; font-weight: normal; }}
 .missing {{ color: #999; }}
 </style></head><body>
@@ -93,11 +93,13 @@ def main() -> int:
     parser.add_argument("inputs", nargs="*", help="a schematic file or a folder of them")
     parser.add_argument("--compare", nargs="+", metavar="NAME=FOLDER", help="sources to draw side by side")
     parser.add_argument("--out", type=Path, required=True, help="SVG file, or folder for a folder input or --compare")
-    parser.add_argument("--width", type=int, default=520, help="picture width in pixels")
+    parser.add_argument("--width", type=int, default=520, help="width of the pictures in index.html, in pixels")
+    parser.add_argument("--fixed-size", action="store_true",
+                        help="write a fixed pixel size into each SVG (default: the picture fills its window)")
     parser.add_argument("--title", help="title above the picture")
     parser.add_argument("--no-names", action="store_true", help="leave out device names")
     args = parser.parse_args()
-    options = RenderOptions(width=args.width, title=args.title, device_names=not args.no_names)
+    options = RenderOptions(width=args.width, fixed_size=args.fixed_size, title=args.title, device_names=not args.no_names)
 
     if args.compare:
         _compare(args.compare, args.out, options)
