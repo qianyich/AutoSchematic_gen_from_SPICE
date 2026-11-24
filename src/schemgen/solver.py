@@ -151,9 +151,9 @@ def _symbols(cell: Cell, prediction: dict) -> tuple[list[str], list[PlacedDevice
     names, symbols = [], []
     for device, probs in zip(cell.devices, prediction["probs"]["orient"]):
         name = classes[_argmax(probs)]
-        rotation, mirror = realize(device.name, device.kind, device.pins, name)
+        rotation, mirror = realize(device.name, device.kind, device.pins, name, model=device.model)
         names.append(name)
-        symbols.append(place_symbol(device.name, device.kind, device.pins, (0, 0), rotation, mirror))
+        symbols.append(place_symbol(device.name, device.kind, device.pins, (0, 0), rotation, mirror, model=device.model))
     return names, symbols
 
 
@@ -405,7 +405,7 @@ def solve(cell: Cell, prediction: dict, options: SolverOptions | None = None) ->
     classes = _gate_sides(cell, prediction, xy, classes, options.gate_side, symbols)
     result = {}
     for k, device in enumerate(devices):
-        rotation, mirror_flag = realize(device.name, device.kind, device.pins, classes[k])
+        rotation, mirror_flag = realize(device.name, device.kind, device.pins, classes[k], model=device.model)
         result[k] = (xy[k][0], xy[k][1], rotation, mirror_flag)
     report.seconds = time.monotonic() - start
     return result, report
@@ -425,7 +425,7 @@ def _class_with_control(device, direction: str, side: str) -> str | None:
     """The orientation class with this direction whose control pin lies on `side` ("left"/"right")."""
     for rotation in ROTATIONS:
         for mirror in (False, True):
-            placed = place_symbol(device.name, device.kind, device.pins, (0, 0), rotation, mirror)
+            placed = place_symbol(device.name, device.kind, device.pins, (0, 0), rotation, mirror, model=device.model)
             found = orientation_class(placed)
             pin = next(p for p in placed.pins if p.name == CONTROL_PIN[device.kind])
             middle = (placed.box[0] + placed.box[2]) / 2
@@ -438,8 +438,8 @@ def _control_wire(cell: Cell, xy: dict, classes: list[str], nets: set[str]) -> i
     """Half-perimeter length of the given nets with these orientations."""
     points: dict[str, list[tuple[int, int]]] = {}
     for k, device in enumerate(cell.devices):
-        rotation, mirror = realize(device.name, device.kind, device.pins, classes[k])
-        placed = place_symbol(device.name, device.kind, device.pins, xy[k], rotation, mirror)
+        rotation, mirror = realize(device.name, device.kind, device.pins, classes[k], model=device.model)
+        placed = place_symbol(device.name, device.kind, device.pins, xy[k], rotation, mirror, model=device.model)
         for pin in placed.pins:
             if pin.net in nets and pin.position is not None:
                 points.setdefault(pin.net, []).append(pin.position)
@@ -499,7 +499,7 @@ def generate_from_positions(netlist: Netlist, name: str, positions: dict[int, tu
     devices = []
     for index, device in enumerate(cell.devices):
         x, y, rotation, mirror = positions[index]
-        devices.append(place_symbol(device.name, device.kind, device.pins, (x, y), rotation, mirror))
+        devices.append(place_symbol(device.name, device.kind, device.pins, (x, y), rotation, mirror, model=device.model))
     markers, wires, labels = route(cell, devices)
     drawing = Drawing(cell.name, [Port(port, None) for port in cell.ports], devices, markers, wires, labels)
     return Schematic(name, source, netlist.top, {cell.name: drawing})

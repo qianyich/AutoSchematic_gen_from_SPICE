@@ -51,8 +51,16 @@ TWO_PIN_KINDS = ("resistor", "capacitor", "inductor", "diode", "vsource", "isour
 # ---------------------------------------------------------------------------
 
 
-def symbol(kind: str, pin_names: list[str]) -> tuple[dict[str, tuple[int, int] | None], tuple[int, int, int, int]]:
-    """Local pin points (None for a hidden pin) and the box of the symbol of a kind."""
+def symbol(kind: str, pin_names: list[str], *, model: str | None = None) -> tuple[dict[str, tuple[int, int] | None], tuple[int, int, int, int]]:
+    """Local pin points and box; master identity is needed for semantic blocks.
+
+    The supported Spectre ``opamp`` signature is (output, input, input).
+    It is a black-box master, not a universal convention for numbered terminals.
+    Only the verified three-terminal signature is specialized. Input polarity is
+    deliberately unspecified; other masters/arities retain the generic geometry.
+    """
+    if kind == "block" and model == "opamp" and pin_names == ["1", "2", "3"]:
+        return {"1": (20, 0), "2": (-20, -10), "3": (-20, 10)}, (-20, -20, 20, 20)
     if kind in ("nmos", "pmos"):
         top, bottom = ("D", "S") if kind == "nmos" else ("S", "D")
         points = {top: (10, -20), "G": (-20, 0), bottom: (10, 20), "B": None}
@@ -76,8 +84,8 @@ def symbol(kind: str, pin_names: list[str]) -> tuple[dict[str, tuple[int, int] |
     return points, (-20, -half, 20, half)
 
 
-def place_symbol(name: str, kind: str, pins: dict[str, str], origin: tuple[int, int], rotation: int, mirror: bool) -> PlacedDevice:
-    local, box = symbol(kind, list(pins))
+def place_symbol(name: str, kind: str, pins: dict[str, str], origin: tuple[int, int], rotation: int, mirror: bool, *, model: str | None = None) -> PlacedDevice:
+    local, box = symbol(kind, list(pins), model=model)
     placed = []
     for pin, net in pins.items():
         point = local[pin]
@@ -88,13 +96,13 @@ def place_symbol(name: str, kind: str, pins: dict[str, str], origin: tuple[int, 
     return PlacedDevice(name, kind, origin, rotation, mirror, (xs[0], ys[0], xs[1], ys[1]), placed)
 
 
-def realize(name: str, kind: str, pins: dict[str, str], wanted: str | None) -> tuple[int, bool]:
+def realize(name: str, kind: str, pins: dict[str, str], wanted: str | None, *, model: str | None = None) -> tuple[int, bool]:
     """The rotation and mirror whose orientation class (schemgen.agreement) is `wanted`, e.g. "up|-1"."""
     if wanted is None:
         return 0, False
     for rotation in ROTATIONS:
         for mirror in (False, True):
-            found = orientation_class(place_symbol(name, kind, pins, (0, 0), rotation, mirror))
+            found = orientation_class(place_symbol(name, kind, pins, (0, 0), rotation, mirror, model=model))
             if found is not None and f"{found[0]}|{'x' if found[1] is None else found[1]}" == wanted:
                 return rotation, mirror
     return 0, False
@@ -174,7 +182,7 @@ def _class_with_control(device, direction: str, side: str) -> str | None:
     """The orientation class with this direction whose control pin lies on `side` of the symbol."""
     for rotation in ROTATIONS:
         for mirror in (False, True):
-            placed = place_symbol(device.name, device.kind, device.pins, (0, 0), rotation, mirror)
+            placed = place_symbol(device.name, device.kind, device.pins, (0, 0), rotation, mirror, model=device.model)
             found = orientation_class(placed)
             pin = next(p for p in placed.pins if p.name == CONTROL_PIN[device.kind])
             centre = (placed.box[0] + placed.box[2]) / 2
@@ -351,8 +359,8 @@ def generate(netlist: Netlist, name: str, cells: dict[int, tuple[int, int]], ori
     devices = []
     for index, device in enumerate(cell.devices):
         column, row = cells[index]
-        rotation, mirror = realize(device.name, device.kind, device.pins, (orient or {}).get(index))
-        devices.append(place_symbol(device.name, device.kind, device.pins, (column * PITCH, row * PITCH), rotation, mirror))
+        rotation, mirror = realize(device.name, device.kind, device.pins, (orient or {}).get(index), model=device.model)
+        devices.append(place_symbol(device.name, device.kind, device.pins, (column * PITCH, row * PITCH), rotation, mirror, model=device.model))
     markers, wires, labels = route(cell, devices)
     drawing = Drawing(cell.name, [Port(port, None) for port in cell.ports], devices, markers, wires, labels)
     return Schematic(name, SOURCE, netlist.top, {cell.name: drawing})

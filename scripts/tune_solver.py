@@ -64,7 +64,7 @@ def score_cell(job: tuple) -> dict:
             from schemgen.router import schematic_from_devices
             from schemgen.simple_layout import place_symbol
 
-            placed = [place_symbol(d.name, d.kind, d.pins, positions[k][:2], *positions[k][2:]) for k, d in enumerate(netlist.top_cell.devices)]
+            placed = [place_symbol(d.name, d.kind, d.pins, positions[k][:2], *positions[k][2:], model=d.model) for k, d in enumerate(netlist.top_cell.devices)]
             schematic = schematic_from_devices(netlist, record["id"], placed, router_options)
         dropped, seconds = len(report.dropped), report.seconds
     drawing = schematic.cells[netlist.top]

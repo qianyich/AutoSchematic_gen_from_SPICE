@@ -40,7 +40,7 @@ from schemgen.simple_layout import PITCH, apply_gate_rule, generate, one_hot_pre
 
 def _placed(netlist, xy: dict, frames: dict) -> list:
     """The symbols of the top cell at the given points and (rotation, mirror) frames."""
-    return [place_symbol(d.name, d.kind, d.pins, xy[k], *frames[k]) for k, d in enumerate(netlist.top_cell.devices)]
+    return [place_symbol(d.name, d.kind, d.pins, xy[k], *frames[k], model=d.model) for k, d in enumerate(netlist.top_cell.devices)]
 
 
 def main() -> int:
@@ -117,7 +117,7 @@ def main() -> int:
         if router_options is None:
             schematic = generate(netlist, case.name, cells, orient)
         else:
-            frames = {k: realize(d.name, d.kind, d.pins, (orient or {}).get(k)) for k, d in enumerate(devices)}
+            frames = {k: realize(d.name, d.kind, d.pins, (orient or {}).get(k), model=d.model) for k, d in enumerate(devices)}
             schematic = drawn(netlist, case.name, _placed(netlist, {k: (c * PITCH, r * PITCH) for k, (c, r) in cells.items()}, frames))
         save_schematic(schematic, args.out / f"{case.name}.json")
         count += 1
