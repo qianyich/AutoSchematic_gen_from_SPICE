@@ -5,6 +5,7 @@ Modes
 -----
 --predictions FILE   GNN predictions (scripts/train_gnn.py predict)
 --mode grid          no model: netlist order on a square grid, default orientations
+--mode layered       original T3 absolute layered placement; requires --router grid
 --mode oracle        the labels of the reference drawings instead of predictions (needs --records):
                      the best that this placer and router can do
 --gate-rule          set the gate side of predicted mirrored pairs from the placement
@@ -47,7 +48,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--bench", type=Path, default=PROJECT_ROOT / "data" / "amschem" / "core40")
     parser.add_argument("--predictions", type=Path)
-    parser.add_argument("--mode", choices=["gnn", "grid", "oracle"], default="gnn")
+    parser.add_argument("--mode", choices=["gnn", "grid", "oracle", "layered"], default="gnn")
     parser.add_argument("--records", type=Path, default=PROJECT_ROOT / "data" / "gnn" / "test_core40.jsonl")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--gate-rule", action="store_true", help="set the gate side of predicted mirrored pairs (apply_gate_rule)")
@@ -57,6 +58,10 @@ def main() -> int:
     parser.add_argument("--router", choices=["simple", "grid"], default="simple")
     parser.add_argument("--router-set", nargs="*", default=[], metavar="KEY=VALUE", help="override router settings")
     args = parser.parse_args()
+    if args.mode == "layered" and args.router != "grid":
+        parser.error("--mode layered requires --router grid; no legacy simple-router fallback")
+    if args.mode == "layered" and args.gate_rule:
+        parser.error("--gate-rule needs predictions and is not supported with --mode layered")
     router_options = None
     if args.router == "grid":
         from schemgen.router import RouterOptions, schematic_from_devices
@@ -69,9 +74,9 @@ def main() -> int:
         """The schematic of placed devices, with the chosen router."""
         return schematic_from_devices(netlist, name, placed, router_options)
     if args.placer == "solver":
-        if args.mode == "grid":
+        if args.mode not in ("gnn", "oracle"):
             parser.error("--placer solver needs predictions: --mode gnn or --mode oracle")
-        from schemgen.solver import SolverOptions, generate_from_positions, solve
+        from schemgen.solver import SolverOptions, generate_from_positions as generate_solver_schematic, solve
 
         overrides = {}
         for item in args.set:
@@ -94,6 +99,14 @@ def main() -> int:
     for case in list_cases(args.bench):
         netlist = case.netlist()
         devices = netlist.top_cell.devices
+        if args.mode == "layered":
+            from schemgen.layered_layout import generate_from_positions as generate_layered_schematic, layered_placement
+
+            schematic = generate_layered_schematic(netlist, case.name, layered_placement(netlist.top_cell),
+                                                  router_options=router_options)
+            save_schematic(schematic, args.out / f"{case.name}.json")
+            count += 1
+            continue
         if args.mode == "grid":
             cells, orient = place_grid(len(devices)), None
         else:
@@ -104,7 +117,7 @@ def main() -> int:
                 positions, report = solve(netlist.top_cell, prediction, options)
                 log["cases"][case.name] = report.__dict__
                 if router_options is None:
-                    schematic = generate_from_positions(netlist, case.name, positions)
+                    schematic = generate_solver_schematic(netlist, case.name, positions)
                 else:
                     schematic = drawn(netlist, case.name, _placed(netlist, {k: (v[0], v[1]) for k, v in positions.items()},
                                                                    {k: (v[2], v[3]) for k, v in positions.items()}))
