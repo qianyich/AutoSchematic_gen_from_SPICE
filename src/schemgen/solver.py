@@ -94,6 +94,7 @@ class SolveReport:
     dropped: list[str] = field(default_factory=list)
     objective: float | None = None
     seconds: float = 0.0
+    gate_side_trace: dict | None = None  # optional JSON provenance; never used for decisions
 
 
 def _weight(p: float, scale: float) -> int:
@@ -157,7 +158,7 @@ def _symbols(cell: Cell, prediction: dict) -> tuple[list[str], list[PlacedDevice
     return names, symbols
 
 
-def solve(cell: Cell, prediction: dict, options: SolverOptions | None = None) -> tuple[dict[int, tuple[int, int, int, bool]], SolveReport]:
+def solve(cell: Cell, prediction: dict, options: SolverOptions | None = None, *, trace_gate_side: bool = False) -> tuple[dict[int, tuple[int, int, int, bool]], SolveReport]:
     """Device index -> (x, y, rotation, mirror), x and y multiples of the grid; and a report."""
     options = options or SolverOptions()
     start = time.monotonic()
@@ -402,7 +403,11 @@ def solve(cell: Cell, prediction: dict, options: SolverOptions | None = None) ->
     report.status = solver.StatusName(status)
     xy = {k: (values[k] * g, values[n + k] * g) for k in range(n)}
 
-    classes = _gate_sides(cell, prediction, xy, classes, options.gate_side, symbols)
+    if trace_gate_side:
+        report.gate_side_trace = {}
+        classes = _gate_sides(cell, prediction, xy, classes, options.gate_side, symbols, trace=report.gate_side_trace)
+    else:
+        classes = _gate_sides(cell, prediction, xy, classes, options.gate_side, symbols)
     result = {}
     for k, device in enumerate(devices):
         rotation, mirror_flag = realize(device.name, device.kind, device.pins, classes[k], model=device.model)
@@ -450,41 +455,151 @@ def _control_wire(cell: Cell, xy: dict, classes: list[str], nets: set[str]) -> i
     return total
 
 
-def _gate_sides(cell: Cell, prediction: dict, xy: dict, classes: list[str], mode: str, symbols) -> list[str]:
+def _gate_side_check(event, name: str, value: bool, rejection: str) -> bool:
+    """Record an already evaluated short-circuit predicate; do not evaluate another."""
+    if event is not None:
+        event["checks"][name] = value
+        if not value:
+            event["skip_reason"] = rejection
+    return value
+
+
+def _gate_sides(cell: Cell, prediction: dict, xy: dict, classes: list[str], mode: str, symbols, *, trace: dict | None = None) -> list[str]:
+    """Keep the existing policy; optionally observe its actually evaluated decisions.
+
+    Unevaluated checks/costs are null. The boundary candidate causing the probability
+    break is recorded, but the unvisited tail is not evaluated. No reference labels
+    or additional trial/cost evaluations are used by tracing.
+    """
+    done_order = [] if trace is not None else None  # chronological snapshot only, not policy state
+    if trace is not None:
+        trace.clear()
+        trace.update(schema_version=1, mode=mode, case_id=prediction.get("id"), status="in_progress",
+                     device_order=[d.name for d in cell.devices], before_classes=list(classes),
+                     after_classes=None, events=[], sorting_performed=False,
+                     input_pair_count=len(prediction.get("pairs", [])),
+                     stop_reason=None, unvisited_candidates=None,
+                     hpwl_units="input coordinate units; visible-pin control-net HPWL, not routed length")
     if mode == "none":
+        if trace is not None:
+            trace.update(status="complete", after_classes=list(classes), stop_reason="policy_none",
+                         unvisited_candidates=trace["input_pair_count"])
         return classes
     devices = cell.devices
     result = list(classes)
     done = set()
     scored = sorted(zip(prediction["probs"]["sym"], prediction["pairs"]), key=lambda item: -item[0][1])
-    for probabilities, (i, j) in scored:
+    if trace is not None:
+        trace["sorting_performed"] = True
+    for processing_order, (probabilities, (i, j)) in enumerate(scored):
+        event = None
+        if trace is not None:
+            pair_devices = [devices[k] for k in (i, j)]
+            event = dict(processing_order=processing_order, pair_indices=[i, j],
+                         pair_devices=[d.name for d in pair_devices], device_kinds=[d.kind for d in pair_devices],
+                         symmetry_probability=probabilities[1],
+                         control_terminals=[dict(device=d.name, pin=CONTROL_PIN.get(d.kind),
+                                                 net=d.pins.get(CONTROL_PIN.get(d.kind))) for d in pair_devices],
+                         checks=dict(probability_above_half=None, supported_control_kind=None,
+                                     same_device_kind=None, device_i_unused=None, device_j_unused=None,
+                                     same_origin_row=None, different_origin_column=None),
+                         shared_control_net=None, origins=None, left_index=None, right_index=None,
+                         done_before=list(done_order), done_after=list(done_order),
+                         classes_before=list(result), classes_after=list(result),
+                         trials=[], selected=False, selected_but_unchanged=False, chosen_trial=None,
+                         tie_breaking_reason=None, skip_reason=None, changes=[])
+            trace["events"].append(event)
         if probabilities[1] <= 0.5:
+            if event is not None:
+                event["checks"]["probability_above_half"] = False
+                event["skip_reason"] = "symmetry_probability_not_above_half"
+                trace["stop_reason"] = "probability_boundary"
             break
+        if event is not None:
+            event["checks"]["probability_above_half"] = True
         a, b = devices[i], devices[j]
         control = CONTROL_PIN.get(a.kind)
-        if control is None or a.kind != b.kind or i in done or j in done or xy[i][1] != xy[j][1] or xy[i][0] == xy[j][0]:
+        if (not _gate_side_check(event, "supported_control_kind", control is not None, "unsupported_control_kind")
+                or not _gate_side_check(event, "same_device_kind", a.kind == b.kind, "different_device_kinds")
+                or not _gate_side_check(event, "device_i_unused", i not in done, "device_i_already_done")
+                or not _gate_side_check(event, "device_j_unused", j not in done, "device_j_already_done")
+                or not _gate_side_check(event, "same_origin_row", xy[i][1] == xy[j][1], "different_origin_rows")
+                or not _gate_side_check(event, "different_origin_column", xy[i][0] != xy[j][0], "same_origin_column")):
             continue
         left, right = (i, j) if xy[i][0] < xy[j][0] else (j, i)
         shared = a.pins.get(control) == b.pins.get(control)
+        if event is not None:
+            event.update(origins=[list(xy[i]), list(xy[j])], left_index=left, right_index=right,
+                         shared_control_net=shared)
         choices = []
+        trial_records = {} if event is not None else None
         for inwards in ((shared,) if mode == "rule" else (shared, not shared)):
             trial = list(result)
             ok = True
+            trial_record = None
+            if event is not None:
+                trial_record = dict(trial_index=len(event["trials"]), inwards=inwards,
+                                    rule_preferred=inwards == shared, device_attempts=[],
+                                    feasible=None, rejection_reason=None, classes_after_attempts=None,
+                                    control_nets=None, hpwl_evaluated=False, control_wire_hpwl=None,
+                                    cost_unavailable_reason="trial_not_feasible")
+                event["trials"].append(trial_record)
             for k, side in ((left, "right" if inwards else "left"), (right, "left" if inwards else "right")):
                 found = _class_with_control(devices[k], trial[k].split("|")[0], side)
+                if trial_record is not None:
+                    trial_record["device_attempts"].append(dict(device_index=k, device=devices[k].name,
+                        direction=trial[k].split("|")[0], requested_control_side=side,
+                        found_class=found, feasible=found is not None,
+                        rejection_reason="no_class_for_requested_direction_and_side" if found is None else None))
                 if found is None:
                     ok = False
+                    if trial_record is not None:
+                        trial_record["rejection_reason"] = "no_class_for_requested_direction_and_side"
                     break
                 trial[k] = found
+            if trial_record is not None:
+                trial_record.update(feasible=ok, classes_after_attempts=list(trial))
             if ok:
                 choices.append(trial)
+                if trial_record is not None:
+                    trial_records[id(trial)] = trial_record
+                    trial_record["cost_unavailable_reason"] = "policy_does_not_compare_single_feasible_trial"
         if not choices:
+            if event is not None:
+                event["skip_reason"] = "no_feasible_trial"
             continue
         if len(choices) > 1:
             nets = {a.pins[control], b.pins[control]}
-            choices.sort(key=lambda trial: _control_wire(cell, xy, trial, nets))  # stable: the rule wins ties
+            if event is None:
+                choices.sort(key=lambda trial: _control_wire(cell, xy, trial, nets))  # stable: the rule wins ties
+            else:
+                def observed_cost(trial):
+                    cost = _control_wire(cell, xy, trial, nets)
+                    trial_records[id(trial)].update(hpwl_evaluated=True, control_wire_hpwl=cost,
+                        control_nets=list(dict.fromkeys((a.pins[control], b.pins[control]))), cost_unavailable_reason=None)
+                    return cost
+
+                choices.sort(key=observed_cost)  # the same key calls, input order and stable tie-breaking
         result = choices[0]
         done.update((i, j))
+        if event is not None:
+            chosen = trial_records[id(result)]
+            if len(choices) == 1:
+                reason = "rule_only_feasible_trial" if mode == "rule" else "single_feasible_trial_no_cost_comparison"
+            else:
+                tied = trial_records[id(choices[1])]["control_wire_hpwl"] == chosen["control_wire_hpwl"]
+                reason = "equal_hpwl_stable_rule_preference" if tied else "minimum_control_wire_hpwl"
+            done_order.extend((i, j))
+            changes = [dict(device_index=k, device=devices[k].name,
+                            before=event["classes_before"][k], after=result[k])
+                       for k in (i, j) if event["classes_before"][k] != result[k]]
+            event.update(selected=True, selected_but_unchanged=not changes,
+                         chosen_trial=chosen["trial_index"], tie_breaking_reason=reason,
+                         done_after=list(done_order), classes_after=list(result), changes=changes)
+    if trace is not None:
+        trace.update(status="complete", after_classes=list(result),
+                     stop_reason=trace["stop_reason"] or "candidate_list_exhausted",
+                     unvisited_candidates=len(scored) - len(trace["events"]))
     return result
 
 
