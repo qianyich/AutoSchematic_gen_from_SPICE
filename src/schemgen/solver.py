@@ -43,12 +43,13 @@ from ortools.sat.python import cp_model
 
 from schemgen.agreement import orientation_class
 from schemgen.circuit import Cell, Netlist
+from schemgen.config import default_layout_config
 from schemgen.gnn_data import is_ground, is_supply
 from schemgen.schematic import ROTATIONS, Drawing, PlacedDevice, Port, Schematic
 from schemgen.simple_layout import place_symbol, realize, route
 
 SOURCE = "t6-solver"
-DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "layout.json"
+DEFAULT_CONFIG = default_layout_config()
 CONTROL_PIN = {"nmos": "G", "pmos": "G", "npn": "B", "pnp": "B"}
 
 

@@ -1,0 +1,28 @@
+# Validated Windows / Python 3.11 CPU environment, not a cross-platform lock.
+# Use the official PyTorch CPU wheel source for this exact local version.
+torch==2.6.0+cpu
+networkx==3.4.2
+ortools==9.15.6755
+numpy==2.4.6
+pytest==8.4.2
+setuptools==75.8.0
+wheel==0.45.1
+packaging==26.4
+absl-py==2.5.1
+immutabledict==4.3.1
+pandas==3.1.1
+protobuf==6.33.6
+python-dateutil==4.0.0
+typing-extensions==4.16.0
+tzdata==2026.6
+colorama==0.4.6
+iniconfig==2.3.1
+pluggy==1.7.0
+pygments==2.21.0
+filelock==3.17.0
+Jinja2==3.1.6
+fsspec==2025.3.0
+sympy==1.13.1
+mpmath==1.3.0
+MarkupSafe==3.0.2
+six==1.17.0

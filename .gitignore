@@ -13,3 +13,34 @@ dist/
 
 # macOS
 .DS_Store
+
+# Generated research outputs only. Keep reports, protocols, Python reproduction
+# scripts and tests/fixtures visible; do not ignore runs/ as a whole.
+/runs/**/schematics/
+/runs/**/comparisons/
+/runs/**/svgs/
+/runs/**/previews/
+/runs/**/details/
+/runs/**/solves/
+/runs/**/traces/
+/runs/**/gate_side_traces/
+/runs/**/matplotlib_cache/
+/runs/**/data/
+/runs/**/train_h3v3_predictions.jsonl
+/runs/**/pred_development.json
+/runs/**/pred_train.json
+/runs/**/constraint_diagnostics.json
+/runs/**/selective_constraint_diagnostics.json
+/runs/**/subgroup_metrics.csv
+/runs/**/dataset_statistics.csv
+/runs/**/high_confidence_errors.csv
+/runs/**/constraint_transitions.csv
+/runs/**/realized_relation_changes.csv
+
+# Rejected training experiment weights only: no repository-wide *.pt rule.
+# Approved production model assets are not hidden by this rule.
+/runs/h3v3_pair_reversal_experiment/**/*.pt
+
+# Duplicated source, isolated environments/downloads and pip cache created for
+# packaging verification. The actual source/tests/report scripts remain visible.
+/runs/dependency_packaging_readiness/isolated/

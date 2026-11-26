@@ -33,8 +33,19 @@ The placement, routing and rule tasks (T3 to T6) build on them.
 
 ## Setup
 
-Python 3.10 or newer. The package has no dependencies, except the GNN part, which needs PyTorch and networkx (`pip install -e .[gnn]`).
-Run every command from the project folder.
+The core readers, symbols, grid/layered placement, grid router and SVG renderer
+use Python 3.10+ and the standard library. The validated GNN + CP-SAT pipeline
+uses Python 3.11, optional `solver` and `gnn` extras, and the approved external
+checkpoint. Run commands from the project folder.
+
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for the exact tested versions,
+CPU PyTorch installation, checkpoint fingerprint, explicit grid/layered/GNN
+commands and permitted tests. `pip install -e ".[solver,gnn,dev]"` installs the
+full pipeline/test dependencies; use the documented CPU-wheel command first
+when reproducing the validated CPU environment. Installation does not download
+the checkpoint or any benchmark data. CLI defaults still select the historical
+simple placer/router; the validated pipeline needs explicit `--placer solver
+--router grid --config configs/layout.json`.
 
 ```bash
 python3 -m venv .venv

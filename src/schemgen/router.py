@@ -31,7 +31,9 @@ from schemgen.circuit import Cell, Netlist
 from schemgen.gnn_data import is_ground, is_supply
 from schemgen.schematic import Drawing, Label, Marker, PlacedDevice, Port, Schematic, Wire
 
-DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "layout.json"
+from schemgen.config import default_layout_config
+
+DEFAULT_CONFIG = default_layout_config()
 SOURCE = "t4-router"
 DIRS = ((1, 0), (0, 1), (-1, 0), (0, -1))  # right, down, left, up (y grows downward)
 

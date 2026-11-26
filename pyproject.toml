@@ -10,15 +10,22 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
-gnn = ["torch>=2.1", "networkx>=3"]
+# Exact versions preserve the environment used by the validated pipeline.
+# The solver/analysis NumPy release requires Python >=3.11; core remains >=3.10.
+solver = ["ortools==9.15.6755", "numpy==2.4.6"]
+gnn = ["torch==2.6.0", "networkx==3.4.2"]
+dev = ["pytest==8.4.2"]
+analysis = ["numpy==2.4.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+schemgen = ["_data/layout.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 markers = [
     "data: needs the downloaded gallery data under data/ (skipped when it is missing)",
 ]
