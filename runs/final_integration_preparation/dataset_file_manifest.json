@@ -1,0 +1,521 @@
+{
+  "files": {
+    "data/h3v3_audit_inputs/train.jsonl": {
+      "sha256": "c969978360af1175539c1a6358259f3b158705c6b68a82b259bc725f0fefc467",
+      "bytes": 12006164
+    },
+    "data/diagnosis_20261123/val.jsonl": {
+      "sha256": "ffc7a3191306cfc4dbd0f7b67d08e062e1c2173471f792374ea5a089ca5787bd",
+      "bytes": 1559253
+    },
+    "data/gnn/test_core40.jsonl": {
+      "sha256": "de607ee57e19b20cadb92360b22a11abfaa4a2333d38411ad5bc5e5dd8fadff3",
+      "bytes": 131571
+    },
+    "data/diagnosis_20261123/pred_val.json": {
+      "sha256": "e0f6e7a0e5f2a3a87d6da531479311f43f7f4fdf96c1dee8fa4c4c9467d7c4bb",
+      "bytes": 16119904
+    },
+    "data/review_gnn_20261120/pred_core40.json": {
+      "sha256": "a2d2a0d59fc7dbde7399ebc5d0671695543ede86e1c95590d07968675f30d6b1",
+      "bytes": 1272420
+    },
+    "data/diagnosis_20261123/analoggenie_schematics.tar.gz": {
+      "sha256": "745a57ab49f2f594cac409c36dde980508d33dcdc62f0062587ac4076ce28d78",
+      "bytes": 3246538
+    },
+    "data/diagnosis_20261123/analoggenie_netlists_spice.jsonl": {
+      "sha256": "67c6629d572af000384d67afea32c6eaf857255a475c1a8ced2a5e8656881ec4",
+      "bytes": 5408901
+    },
+    "data/review_gnn_20261120/best.pt": {
+      "sha256": "47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133",
+      "bytes": 3975419
+    },
+    "data\\amschem\\AMSchem-core40-dataset.zip": {
+      "sha256": "0e16518dbdf9ea88907c149290b5f534a7e6ed67a51cc473a14c00195c50cc17",
+      "bytes": 2719934
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-01\\ground_truth.geometry.ir.json": {
+      "sha256": "525b9939f9740735b479ff3368726e1a25873c79e9bf7a8b735c843be901f27d",
+      "bytes": 519280
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-01\\netlist.scs": {
+      "sha256": "ae7b633e986481525afba77178157a2cb16953922fc8b7ec850ee8ddcaebac55",
+      "bytes": 786
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-01\\reference.png": {
+      "sha256": "0d567667b3b1ed3324fc06086ddbcbd154d5e38b95815ef119c4fec580ac3de4",
+      "bytes": 188366
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-03\\ground_truth.geometry.ir.json": {
+      "sha256": "5d0eb07a0367acc079cad593ed82b327c577042f8e5e0dd2431a1f9aef681af8",
+      "bytes": 317749
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-03\\netlist.scs": {
+      "sha256": "272c46392dd15e91f0c6bfede4c3b7e9f469a01edd4ba453b9044df8a8317829",
+      "bytes": 488
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-03\\reference.png": {
+      "sha256": "13aa5b557ec16f47ba6612917b91425be16c42a69a1f6aa7ff1fd2c267bc3a4b",
+      "bytes": 56875
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-06\\ground_truth.geometry.ir.json": {
+      "sha256": "5ab841766b7825a0c14914d50f87c7d84503a7015d6ffd550f6b1f1bc69cd736",
+      "bytes": 221582
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-06\\netlist.scs": {
+      "sha256": "5cbe1b24d3bc8b0f09364d764272b9f46fd210b6ad441474ecf88d4b1c66135e",
+      "bytes": 374
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-06\\reference.png": {
+      "sha256": "2046eafaba0ff5fbd91989c5bc75b0796d192b7b087f2abd4f9f4d0e1717d92c",
+      "bytes": 99041
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-07\\ground_truth.geometry.ir.json": {
+      "sha256": "5a7a65815e4b873afeadf3f85965c0f999c43b38d23ea5b2338016811830a648",
+      "bytes": 153666
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-07\\netlist.scs": {
+      "sha256": "db493b20cd8fe1651349f2ac230e2dd18d2e1e0fa21315893966abfa047258c8",
+      "bytes": 257
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-07\\reference.png": {
+      "sha256": "5e3b939028328f57e9edc60314abcc3697935da7354835e65fda9490b173300e",
+      "bytes": 71461
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-11\\ground_truth.geometry.ir.json": {
+      "sha256": "d1c9a33da623de4b95d7a27e4da5fda0d13653473d0bf997503d4019acbe9c76",
+      "bytes": 163950
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-11\\netlist.scs": {
+      "sha256": "8df1f46abbdad6f5c87d8421da33cf6c096db87299051bc836a9f60bdce05b18",
+      "bytes": 253
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-11\\reference.png": {
+      "sha256": "ab6398248ab11f1cca7f2a7cdff97f12fbc3f5c6e90c2e45d3cd71be2f1f6a57",
+      "bytes": 526409
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-14\\ground_truth.geometry.ir.json": {
+      "sha256": "deeb2c9259a2bc6f6b4438569cb96a27a2f735eff570a8e15843436482684325",
+      "bytes": 309075
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-14\\netlist.scs": {
+      "sha256": "e7af3995bbf5b2d440a3f6ba2c1c5bc9f1cc0df156760b5aca74701a7380cd32",
+      "bytes": 504
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-14\\reference.png": {
+      "sha256": "2de68cfe22274a27bf3c3077a6186580e3a2c01f728470c5f730581dc225d92d",
+      "bytes": 370314
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-15\\ground_truth.geometry.ir.json": {
+      "sha256": "bbe95b5ef4a5c30120fe25dc9a6ca8dba0e77f334a922caa73f1dd3f03dbf6b5",
+      "bytes": 469617
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-15\\netlist.scs": {
+      "sha256": "2c6b2bfadfe65c7fb5a5220611192424a7fa2a4ee626738130009ff3c56ad5a8",
+      "bytes": 759
+    },
+    "data\\amschem\\core40\\cases\\Bandgap\\Bandgap-15\\reference.png": {
+      "sha256": "2d6cfb2fd13a8a9752e1ecb4a17ff737984ecc1795637d7332c1580b3f159780",
+      "bytes": 32107
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-02\\ground_truth.geometry.ir.json": {
+      "sha256": "b2a493dd345dd8c8a2a5c4aa07cf57f75a720da93f8c2c34a7e57dcffa053994",
+      "bytes": 321696
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-02\\netlist.scs": {
+      "sha256": "26a5c6e9c5107fdd3e3e86f29367056f2e053221cc2aeb388e659b605b5599c4",
+      "bytes": 503
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-02\\reference.png": {
+      "sha256": "653b2d7c9dca8c2bcb58837a38dcfd777997060e979f0e6c69008f9120716a5e",
+      "bytes": 25423
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-06\\ground_truth.geometry.ir.json": {
+      "sha256": "e68e89a580adc839a4ca657b4b028c3b4c1e64a27d27e78fcd4a609e997568df",
+      "bytes": 670448
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-06\\netlist.scs": {
+      "sha256": "a52ba80467f2ff3f5065ad14a9827f95fa0830f263cb7c9ef25af4786749505d",
+      "bytes": 891
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-06\\reference.png": {
+      "sha256": "b7a526c7060693f3a5a09d506734c9e4b6f7c79766406e359eaeb6ed4b0efa42",
+      "bytes": 863877
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-07\\ground_truth.geometry.ir.json": {
+      "sha256": "86850851a03335a1cd28721476652c1c3f0b2db7baa617233c222aa467441c23",
+      "bytes": 438833
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-07\\netlist.scs": {
+      "sha256": "ba8cfe51c7b5f599da6e8c3cbc4594580204987f3448a666b8e988a25df6202a",
+      "bytes": 638
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-07\\reference.png": {
+      "sha256": "0bb3beb044b9e75e65760899717387a234d3d8bb324d4378d19402ce71062cb4",
+      "bytes": 99374
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-12\\ground_truth.geometry.ir.json": {
+      "sha256": "aca1588dcddb0a8e9ddac185e3f859a4d2b01d6b8b1ee63c0948a4aa1eaa00be",
+      "bytes": 247090
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-12\\netlist.scs": {
+      "sha256": "694d71d6aadd1389806046818ac44e366403d8ea95a731a1da9cd10bdeb6d97b",
+      "bytes": 354
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-12\\reference.png": {
+      "sha256": "63867045e4520aa4c05b3720f2424a04f8b0b5ecc8492e4825a3c8a71f9375c5",
+      "bytes": 57345
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-14\\ground_truth.geometry.ir.json": {
+      "sha256": "b2bf0b98ca84b98cadab87db124b93f5107ab7f0cfc4fd7030f40aeb7b22f3d2",
+      "bytes": 353758
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-14\\netlist.scs": {
+      "sha256": "4cffc60603c387692f1ea1dc7a1d6b9691aaee81a37c075cfabac8df4c2f8a73",
+      "bytes": 612
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\Comparator-14\\reference.png": {
+      "sha256": "ebf71f8731c4be1c04db124e2589d56d51fdb2d0879eef03b9200b277bb6af04",
+      "bytes": 206671
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_easy_01\\ground_truth.geometry.ir.json": {
+      "sha256": "6c82e94896a9d2e3190f906ce25e7ee6c0c8375d65921cec7e7988a292084952",
+      "bytes": 297739
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_easy_01\\netlist.scs": {
+      "sha256": "1204c92c8e8040f1ade9423521f5d3da6484414df5cef0e7b5b20a71e979c271",
+      "bytes": 487
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_easy_01\\reference.png": {
+      "sha256": "6f59b26b1115ba9431b55bceff5f951bcea3c740e6bd69e689a82877b805bdfb",
+      "bytes": 68490
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_easy_03\\ground_truth.geometry.ir.json": {
+      "sha256": "eb9e5b058afac61b78cc98bcf4cca86cc833c48a522b91f66ca09a2e814b7739",
+      "bytes": 177629
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_easy_03\\netlist.scs": {
+      "sha256": "2088d891774e5ba826ec4cd60967e2f1790e96048b126b4d11e551a77600f97f",
+      "bytes": 328
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_easy_03\\reference.png": {
+      "sha256": "5a3fc7640f557c453943c400662295d5b038d92e2c079d9429387e1dc2b79622",
+      "bytes": 65292
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_medium_01\\ground_truth.geometry.ir.json": {
+      "sha256": "101213b084f457e9db66989f8029ea83e72e5b6da4404b8244e7abd548a02c73",
+      "bytes": 341123
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_medium_01\\netlist.scs": {
+      "sha256": "358111b474c7f8bd300ae85bb606a0a42d746f82b26280b4f71beafed6a817df",
+      "bytes": 518
+    },
+    "data\\amschem\\core40\\cases\\Comparator\\comparator_medium_01\\reference.png": {
+      "sha256": "7125e75edfe64e7e091abde4553f697b78775ce65962e5aeba24a0f506843ca5",
+      "bytes": 113838
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\DIDO-04\\ground_truth.geometry.ir.json": {
+      "sha256": "6d90805d54cdc4557aa6007c82b83062f8555b11b215bf3e2bba1607e6491740",
+      "bytes": 153201
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\DIDO-04\\netlist.scs": {
+      "sha256": "481736c6e7190cca4442434a4ef3d54c72e90a2bd9c0b2c73d344ad527916031",
+      "bytes": 256
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\DIDO-04\\reference.png": {
+      "sha256": "3d124ffda515d088bc7e88b300e406982486750c1fb93fe5b16027663faf4f7e",
+      "bytes": 17757
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\DIDO-07\\ground_truth.geometry.ir.json": {
+      "sha256": "b203f97196eccf0b5ea6fbc953c04eaab37a278e09d5127dbc5f538e2d00b723",
+      "bytes": 177097
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\DIDO-07\\netlist.scs": {
+      "sha256": "f64de92dbfc6240ecb9d20e5e4609ca1efb81747e17f5dcecf1aedf37e751b25",
+      "bytes": 262
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\DIDO-07\\reference.png": {
+      "sha256": "dfdd7b9cf443aa7a2fd34fa24e0e915b17c63461b749589deb4b325ca4d420b6",
+      "bytes": 22822
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_easy_01\\ground_truth.geometry.ir.json": {
+      "sha256": "647c7f9e4e7a8292d42b1346442e2c6ec88a76a87f506e65353c941fc2c0273d",
+      "bytes": 139697
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_easy_01\\netlist.scs": {
+      "sha256": "3c7cc258591013843e488d80ada23e5166b415a65c4eff26e12254c02013ab4f",
+      "bytes": 224
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_easy_01\\reference.png": {
+      "sha256": "4e2ff27b1c9e9146c5063c361bedde98b86f2b61499068e9dbee1ba319ce1aa1",
+      "bytes": 14127
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_01\\ground_truth.geometry.ir.json": {
+      "sha256": "6108a62c61b02628f7f77ccb60cc40b2d58116b26cb942e3e8a237453b2abd33",
+      "bytes": 383794
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_01\\netlist.scs": {
+      "sha256": "941a07522b9f1c668820f439af3db6b060739d6accd1fec18879218b80a70812",
+      "bytes": 559
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_01\\reference.png": {
+      "sha256": "975e23d10ff628f95c06f085401e99154d9a76e9bdfa827b3a427fafc2ffb5d6",
+      "bytes": 44221
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_02\\ground_truth.geometry.ir.json": {
+      "sha256": "3287a4ef2e55577a74a783399fa121b8159816f2714fa0b9367449086ab72cb5",
+      "bytes": 382032
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_02\\netlist.scs": {
+      "sha256": "47c9203c0f7febc501846b73549297c2f922e5ab53bb6d336b4bcfe6db7d6462",
+      "bytes": 538
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_02\\reference.png": {
+      "sha256": "2785ca7922c0fdc87fe29bbe552d647fca01f6a914cb146183bfbe6ea5e608a3",
+      "bytes": 40691
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_03\\ground_truth.geometry.ir.json": {
+      "sha256": "b555d37e94a42cd7c97c72c8e0c7d24715fe51b41676baa4df5ddfaad50d825a",
+      "bytes": 409182
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_03\\netlist.scs": {
+      "sha256": "d3b86a10b6af6d3ffa63888d9c3cfae6a9b770e8df7687b7112e071f9c2fbd60",
+      "bytes": 536
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_03\\reference.png": {
+      "sha256": "53f6eac84bebfe9d7d6272011b605145210afacbe3ffad05efb8e504b386b408",
+      "bytes": 36881
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_04\\ground_truth.geometry.ir.json": {
+      "sha256": "19e8b4cfedf68e016c33bda982367a50b02962a93d5e7f1a3205bba9c42da173",
+      "bytes": 338776
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_04\\netlist.scs": {
+      "sha256": "61a790b936b0f729ccc323ebe7bf5b84bb4a32624a31dddbc594315f6f1925d1",
+      "bytes": 488
+    },
+    "data\\amschem\\core40\\cases\\DIDO\\dido_medium_04\\reference.png": {
+      "sha256": "c71a5f6b50f653a0a799e64cf0d28f6cba13e3e745cfc7cd7838083391a6a5f0",
+      "bytes": 31105
+    },
+    "data\\amschem\\core40\\cases\\DISO\\DISO-01\\ground_truth.geometry.ir.json": {
+      "sha256": "10f7a1242947e0982474a3237bff3b6528f91202736a848a4f216fe16da62a96",
+      "bytes": 165204
+    },
+    "data\\amschem\\core40\\cases\\DISO\\DISO-01\\netlist.scs": {
+      "sha256": "ea2533635c6be6b918dbc85fc68c9433c963b9b88837fda95580542c599f6766",
+      "bytes": 277
+    },
+    "data\\amschem\\core40\\cases\\DISO\\DISO-01\\reference.png": {
+      "sha256": "ae30be3821bfdc3e51aaf5c3e26f5ddd2fbd7c01b387b5d5d69e6baadc28de32",
+      "bytes": 19332
+    },
+    "data\\amschem\\core40\\cases\\DISO\\DISO-06\\ground_truth.geometry.ir.json": {
+      "sha256": "7040325b006d598faa8f1c491ce16bc5bf0a4cb3ffbfe72b0b0fcb2329b65cde",
+      "bytes": 279046
+    },
+    "data\\amschem\\core40\\cases\\DISO\\DISO-06\\netlist.scs": {
+      "sha256": "3127ba2bc40908004600e50cfd82965ea9f2b615106f13e9ba0b76d084380370",
+      "bytes": 418
+    },
+    "data\\amschem\\core40\\cases\\DISO\\DISO-06\\reference.png": {
+      "sha256": "bec48998b390fa2060ad86068cc07fc04f16cdf476d817d79484811bd10d8155",
+      "bytes": 31775
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_easy_01\\ground_truth.geometry.ir.json": {
+      "sha256": "c1f122d0c7fa4132c67e8f317e6db3d831b09859ec9ec70e96aad19c552667d0",
+      "bytes": 179694
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_easy_01\\netlist.scs": {
+      "sha256": "efede62623096ae8553705438829d9747a9f0d1c284a3fe54450b64c7d4b9e14",
+      "bytes": 270
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_easy_01\\reference.png": {
+      "sha256": "b9578e319048f7a2de4e7ab72cac744aac757e06a3c9a00eb62fd89e44b0b298",
+      "bytes": 13423
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_easy_02\\ground_truth.geometry.ir.json": {
+      "sha256": "547df808519fb9086d4dc436ada43572d8f4a5a2332aa072217691126bbff78f",
+      "bytes": 143260
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_easy_02\\netlist.scs": {
+      "sha256": "b875f04dd5847ff8d0710a298846542b63c2dc81f2ad7bf20ba6d6d447a67961",
+      "bytes": 255
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_easy_02\\reference.png": {
+      "sha256": "bbe40da175daaa642baed618e7c331025f09a928219e3f0c99bbf89fc78236aa",
+      "bytes": 18702
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_hard_01\\ground_truth.geometry.ir.json": {
+      "sha256": "561d484d1b34918a0d2f70bea488cb6ac6c0273d08b27c953243b1b82dfa246b",
+      "bytes": 983747
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_hard_01\\netlist.scs": {
+      "sha256": "e921e666cbb70c0c2ca25abd047b6ada13986deca2676e262069cfe5b3f3c45a",
+      "bytes": 1340
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_hard_01\\reference.png": {
+      "sha256": "90b1a0eab87e19b4826b5bc219e6db83fd968c555585713674d7109ec0905cf9",
+      "bytes": 87513
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_medium_01\\ground_truth.geometry.ir.json": {
+      "sha256": "b5195159471f464dff9c5285f331499b8b87cc823698ad9e695e1622973fb702",
+      "bytes": 314481
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_medium_01\\netlist.scs": {
+      "sha256": "b7eb6a179fb1d2aeb4efbe0d8046c93c7ffb7b3aa79948604fe7ff3960b86ae1",
+      "bytes": 473
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_medium_01\\reference.png": {
+      "sha256": "ebf42ee16bcbbc7cdc4de651715412bef62155e3d0b567c8491abe49b120cbb2",
+      "bytes": 35825
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_medium_02\\ground_truth.geometry.ir.json": {
+      "sha256": "e2892f36a639322872970b29132562da7f8d0a2da7642e2fc2316e676a4c16f5",
+      "bytes": 332014
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_medium_02\\netlist.scs": {
+      "sha256": "2b0a81f2588fd8114023efddedd3109e5ca6966d4c068614187082b3e7e3fdb4",
+      "bytes": 368
+    },
+    "data\\amschem\\core40\\cases\\DISO\\diso_medium_02\\reference.png": {
+      "sha256": "bddac62156e603041c07b98a98eb40cc9b807a25c8b8085a3bbefd85057d858e",
+      "bytes": 43438
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-04\\ground_truth.geometry.ir.json": {
+      "sha256": "4ae75bfa0e9e6ba20b4c835ab31fa92aeb145bb1a1b0538692fe096737ffc9e7",
+      "bytes": 452040
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-04\\netlist.scs": {
+      "sha256": "356c339983e3078e2ddde9de99f4a3f7057129b2458111f1c0e2ebd30f702d50",
+      "bytes": 740
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-04\\reference.png": {
+      "sha256": "af12971de1465383fb23808de9ca20693a8008429b83a6e2c3aa892e7da9417b",
+      "bytes": 1024125
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-05\\ground_truth.geometry.ir.json": {
+      "sha256": "0a4c2fce627d3dfd2855b174ffd17e66c5525d594752ba002d40a47f33b479c8",
+      "bytes": 683220
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-05\\netlist.scs": {
+      "sha256": "82603cc75e4709b19b5c53058d25dd5e6301cd9a6b2a37fb74f4faaab7318467",
+      "bytes": 1016
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-05\\reference.png": {
+      "sha256": "c6cd76f5c4f5fd7975d1036c10d591d4ba07fa8cb161b4b85deb5507f57fa549",
+      "bytes": 737236
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-06\\ground_truth.geometry.ir.json": {
+      "sha256": "4b689e24b3b8aef4fdc21040585bbf20834d04a36842ee58c7bdb1cb85029662",
+      "bytes": 451047
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-06\\netlist.scs": {
+      "sha256": "a0ccc4daa8355151f1771f754536faec737a3bb81d83068b755c2716c63535b0",
+      "bytes": 637
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-06\\reference.png": {
+      "sha256": "f1cf42b7a55af37926efa7ad342c5463de80758a4889b58f3e4b0f10b2a7e1a5",
+      "bytes": 936787
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-07\\ground_truth.geometry.ir.json": {
+      "sha256": "cb8d3c537f7b5402fb8ea38bfa1ded66973d2f71ddac4c7a77e8ba2bf6cd35e2",
+      "bytes": 294314
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-07\\netlist.scs": {
+      "sha256": "80faf5812b2a3ccfcf51915c8dfbbfab515b47b8cb4e7ac62d2eadc679b54b06",
+      "bytes": 473
+    },
+    "data\\amschem\\core40\\cases\\LDO\\LDO-07\\reference.png": {
+      "sha256": "49701667cf8580a23ec60107a50bdd58d08da38ad4f11e32ac2b11cadf1dc3ed",
+      "bytes": 620225
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_easy_01\\ground_truth.geometry.ir.json": {
+      "sha256": "3e94f6288a26f8d5459750ecd9f06033fd8548c7d1fe2abc8da50dfa3eba636f",
+      "bytes": 240700
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_easy_01\\netlist.scs": {
+      "sha256": "f90af47ffce310afbbf99d54df54042ba9fc348f4bccf48dfea751e8fda5f222",
+      "bytes": 372
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_easy_01\\reference.png": {
+      "sha256": "bca6d672c67979804d1db28cbf6d7900460769c7fd4e91421e8c8dbf841edf37",
+      "bytes": 24003
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_easy_03\\ground_truth.geometry.ir.json": {
+      "sha256": "827591047df457a86c895d4bbbc0db8f0e1d48b2538f6a87d0abc91f1e8a370f",
+      "bytes": 103846
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_easy_03\\netlist.scs": {
+      "sha256": "cde6025420f58f2ac8a8cdd5bda09a705c46b57da6fc52d1a7bb63d816167e84",
+      "bytes": 197
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_easy_03\\reference.png": {
+      "sha256": "86197f94c6b748a5b0479ffa72837429bb65e34d675c4336e65f04bfae2593c6",
+      "bytes": 92723
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_medium_02\\ground_truth.geometry.ir.json": {
+      "sha256": "518a65f04c78c818925227bca694d005da42b2008671f4b14626fe5919ff53d5",
+      "bytes": 432087
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_medium_02\\netlist.scs": {
+      "sha256": "b460d079882810531839adbb37813706a81071f58c5abc8837e4a037773c28ff",
+      "bytes": 700
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_medium_02\\reference.png": {
+      "sha256": "4b59198af06ea1cdd01c081d632f5471ebe65c7eedcec94cc2152bba8c72138d",
+      "bytes": 51003
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_medium_04\\ground_truth.geometry.ir.json": {
+      "sha256": "b85ce6e806615f7bf4f2b3be5e022f7beb33be8e405c25bcc4f796ec26bc526b",
+      "bytes": 556775
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_medium_04\\netlist.scs": {
+      "sha256": "c8413df6f83e62f71c0abefd03eb6dd5eec0122ad4f840b3bf9bb7ef4dd69831",
+      "bytes": 797
+    },
+    "data\\amschem\\core40\\cases\\LDO\\ldo_medium_04\\reference.png": {
+      "sha256": "18f452e9833da7bd6490118dea9e3aa8808a15e77c1f4ad262ebb36387b25d78",
+      "bytes": 188923
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-01\\ground_truth.geometry.ir.json": {
+      "sha256": "a3597e54e34da78ed404c29178c09523fc08ebadc24d05b081dc58d7f87dfd4e",
+      "bytes": 299493
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-01\\netlist.scs": {
+      "sha256": "956d15bf8c2ad10459415fcc7e15727acc27b38e8428f0bd92810834d8ea9dc6",
+      "bytes": 480
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-01\\reference.png": {
+      "sha256": "adad5185bbf34c3af0778cc8b60f42228f352bbea870d314fc5ff3f085ed0ce0",
+      "bytes": 37668
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-03\\ground_truth.geometry.ir.json": {
+      "sha256": "00252f958f5f937d51b0df84ed4ed2d4ab0f23447c75cded88d3ae380cb3b9a7",
+      "bytes": 296897
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-03\\netlist.scs": {
+      "sha256": "f1f3c3a6c9694309993aea83dad1884f510deaa23b51abc362e8ab8d5f219745",
+      "bytes": 485
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-03\\reference.png": {
+      "sha256": "5da141bbb5ce3a2d8cc2591a3bdcf6fc7aaa7104509576d859ffabd097b1226e",
+      "bytes": 127721
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-04\\ground_truth.geometry.ir.json": {
+      "sha256": "3f03174bf83d543fddc16579fddd7e4c92bb4cca4763d7e9eba2db408f0964e9",
+      "bytes": 171837
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-04\\netlist.scs": {
+      "sha256": "4c630fd3ec8505c9b22fe9f8c3d00b6855e8e1bc8a5cc713189ebe717012a409",
+      "bytes": 306
+    },
+    "data\\amschem\\core40\\cases\\SISO\\SISO-04\\reference.png": {
+      "sha256": "779d21342f3fc8648d12761ea031e19315fb842e8eccedc2d42fc7942b08db1f",
+      "bytes": 21924
+    }
+  },
+  "method": "Byte fingerprints only; no held-out labels/predictions scored or reference drawings rendered"
+}

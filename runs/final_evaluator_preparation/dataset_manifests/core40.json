@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "exposure": "Historical checkpoint selected on original283 validation records; audit is not untouched. Core40 repeatedly evaluated/inspected; not untouched.",
+  "no_post_evaluation_tuning": true,
+  "family_review_sha256": "41dca9e085d083b6427db692d31bf9a196f1d100b9f6905f49406eb71952a745",
+  "family_review": "runs/final_integration_preparation/dataset_separation_review.json",
+  "prediction_classes": {
+    "orient": [
+      "right|1",
+      "right|-1",
+      "right|0",
+      "right|x",
+      "left|1",
+      "left|-1",
+      "left|0",
+      "left|x",
+      "down|1",
+      "down|-1",
+      "down|0",
+      "down|x",
+      "up|1",
+      "up|-1",
+      "up|0",
+      "up|x"
+    ],
+    "rel": [
+      "left",
+      "right",
+      "above",
+      "below"
+    ],
+    "h3": [
+      "left",
+      "same",
+      "right"
+    ],
+    "v3": [
+      "above",
+      "same",
+      "below"
+    ],
+    "sym": [
+      "no",
+      "yes"
+    ]
+  },
+  "checkpoint_sha256": "47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133",
+  "cache_provenance": "Historical bytes frozen; team must approve original-checkpoint/cache linkage before final execution.",
+  "name": "core40",
+  "format": "core40",
+  "inputs": {
+    "records": "data/gnn/test_core40.jsonl",
+    "predictions": "data/review_gnn_20261120/pred_core40.json"
+  },
+  "cases": [
+    {
+      "id": "Bandgap-01",
+      "family": "00e284d98c2f7fd6ffaa026a6dcb434e7768588e4d2856b4fa946a393b57d29a",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-01"
+    },
+    {
+      "id": "Bandgap-03",
+      "family": "e92cb68f946fea4a8fc927a4d92f2e137fec063fd97e728c5afa13820fade739",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-03"
+    },
+    {
+      "id": "Bandgap-06",
+      "family": "5b6160bf339aada6c6942d174db0a273190d1bf217f81adb042de5e6e072cebe",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-06"
+    },
+    {
+      "id": "Bandgap-07",
+      "family": "ad9d1f07fff6ec607095b82291d1fb80ed873c4949452337755ad888f4fe147c",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-07"
+    },
+    {
+      "id": "Bandgap-11",
+      "family": "b184fdd9dd0e3bb325478c3054a051e34deff6e3d7f689f117bfb879f074b0af",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-11"
+    },
+    {
+      "id": "Bandgap-14",
+      "family": "5e059d011f8ec2df715479ae6706b1bf5a67da7b2fa57ca01aae2f5a62e14e35",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-14"
+    },
+    {
+      "id": "Bandgap-15",
+      "family": "9c7bdc5bd644a4084099ebd2a19ff4a197ffafc46ab41a232362f2a5b56e6411",
+      "stratum": "Bandgap",
+      "benchmark_category": "Bandgap",
+      "folder": "data/amschem/core40/cases/Bandgap/Bandgap-15"
+    },
+    {
+      "id": "Comparator-02",
+      "family": "0a60cde4ff16aa09d476aee4d19aebe67211dccce5670a88a577794346a32234",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/Comparator-02"
+    },
+    {
+      "id": "Comparator-06",
+      "family": "54b7ac7f06733874c419d994d1d7569575c9ec7b7dfd4f3e434a75de62e6ad5f",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/Comparator-06"
+    },
+    {
+      "id": "Comparator-07",
+      "family": "a39929df4c5cc4082c4a124b2240a90350e19079942faa678355c844ba438d1f",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/Comparator-07"
+    },
+    {
+      "id": "Comparator-12",
+      "family": "9475e349dc784d089b7be9161c8fc21f44763b4c402f4fa6f88183e041d6040f",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/Comparator-12"
+    },
+    {
+      "id": "Comparator-14",
+      "family": "48af02e9406344ca1c347338d9a827a0e6f1428644ecce66005a668590a8345f",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/Comparator-14"
+    },
+    {
+      "id": "DIDO-04",
+      "family": "b0c32e54b49828bc42f718e45478249296812a549fc3ee913001b2a537156530",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/DIDO-04"
+    },
+    {
+      "id": "DIDO-07",
+      "family": "78fd127baa47c1a9ac5b2d77c50ea2931a99040c1d3f52af96477b6f6a292bfa",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/DIDO-07"
+    },
+    {
+      "id": "DISO-01",
+      "family": "8f1341b8ea29f1226c8f4f32e2efa3734983a7c475c306779ec824e829d1a208",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/DISO-01"
+    },
+    {
+      "id": "DISO-06",
+      "family": "63f0a8e3d7590eb1103da31f6e9d5058c89fbd8b885860227e40cff6cf38bc10",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/DISO-06"
+    },
+    {
+      "id": "LDO-04",
+      "family": "ae9677d9d5e3bee128feef16e1766366d9222fbfa532c654db0c0d6df7ddfc90",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/LDO-04"
+    },
+    {
+      "id": "LDO-05",
+      "family": "ffbce087b1c2841845902f39aa4aef7fadb43990c91bdfa5d1bdeda45c20ef42",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/LDO-05"
+    },
+    {
+      "id": "LDO-06",
+      "family": "86c99030f41c6a1cce7d8d146b96e98d8b1d0ea9ed373b668f1c5c733bb003f1",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/LDO-06"
+    },
+    {
+      "id": "LDO-07",
+      "family": "055a7f84672fd7784449326c5d15d1a0ebf126cc80bd3711060cb2a6359626bf",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/LDO-07"
+    },
+    {
+      "id": "SISO-01",
+      "family": "5a5711391706d703318ec60cac3dc11e8cb94c217006b6374e8199313b1c43c6",
+      "stratum": "SISO",
+      "benchmark_category": "SISO",
+      "folder": "data/amschem/core40/cases/SISO/SISO-01"
+    },
+    {
+      "id": "SISO-03",
+      "family": "65e1dde8f2943b3d4c8d81edbc2a978ec0b4fb67404a55f8e3544a825556c1d7",
+      "stratum": "SISO",
+      "benchmark_category": "SISO",
+      "folder": "data/amschem/core40/cases/SISO/SISO-03"
+    },
+    {
+      "id": "SISO-04",
+      "family": "6bb5049b0fed9a669bd22a474435518df4a6f5913daf94723b1ee7eb1529f4a4",
+      "stratum": "SISO",
+      "benchmark_category": "SISO",
+      "folder": "data/amschem/core40/cases/SISO/SISO-04"
+    },
+    {
+      "id": "comparator_easy_01",
+      "family": "c64534f9401cac0c2696192483e36bfb65cdb2171d8a4a5f2f7ee0e380b95b7f",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/comparator_easy_01"
+    },
+    {
+      "id": "comparator_easy_03",
+      "family": "eb100f45808604e7d06875318351d892ca22e0ff9afa35fd8cc378d30d67a6bb",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/comparator_easy_03"
+    },
+    {
+      "id": "comparator_medium_01",
+      "family": "03dfa605e5df00a53edc6db4d2028c9e12e6778ddc8816ad7cbbb3904364340f",
+      "stratum": "Comparator",
+      "benchmark_category": "Comparator",
+      "folder": "data/amschem/core40/cases/Comparator/comparator_medium_01"
+    },
+    {
+      "id": "dido_easy_01",
+      "family": "fb9a62bc5f43f98e4488d000ef19dca6458de845a6a0e9c9837b21a8788b0036",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/dido_easy_01"
+    },
+    {
+      "id": "dido_medium_01",
+      "family": "ca3c98f4646ab1a6cc8a6da430cb57cc2ec2864a61ffdbcce5038558139dd6ac",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/dido_medium_01"
+    },
+    {
+      "id": "dido_medium_02",
+      "family": "f0316dc3f1150e0677f30217303760c59ddd4930dadf42bb7d1573dec631adb0",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/dido_medium_02"
+    },
+    {
+      "id": "dido_medium_03",
+      "family": "800787848cce030efd5162d6e650ff55810e3cfa70a543ba33b79f3b8d1c3cb4",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/dido_medium_03"
+    },
+    {
+      "id": "dido_medium_04",
+      "family": "335515f0fb2fc9ec3dc4367caeacc6eecfbfd86d4d4f89aab93edca1d04e4333",
+      "stratum": "DIDO",
+      "benchmark_category": "DIDO",
+      "folder": "data/amschem/core40/cases/DIDO/dido_medium_04"
+    },
+    {
+      "id": "diso_easy_01",
+      "family": "62908e9569ed09ee634c29b048a8b2cf7fc06d0da4437f4848687010eb6c0c66",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/diso_easy_01"
+    },
+    {
+      "id": "diso_easy_02",
+      "family": "df0c5732ba6d5703ac77d2f53af7373e8b028e5e6f1a29c84a8950238989df05",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/diso_easy_02"
+    },
+    {
+      "id": "diso_hard_01",
+      "family": "39a70535ded1e840156ae575c73f6a7eef504340919bbb20494e7c9192fdb456",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/diso_hard_01"
+    },
+    {
+      "id": "diso_medium_01",
+      "family": "44c8e278f1b15b50628532120a668de53e84c1770ca6d6965c3ee41afee7d2eb",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/diso_medium_01"
+    },
+    {
+      "id": "diso_medium_02",
+      "family": "37f87acca7017d30d513f91b11736b7b24e1d67b47199055d9a5e0f2f8d6781f",
+      "stratum": "DISO",
+      "benchmark_category": "DISO",
+      "folder": "data/amschem/core40/cases/DISO/diso_medium_02"
+    },
+    {
+      "id": "ldo_easy_01",
+      "family": "6662e5e7ebddcbd24ecb686560b362a064c40bc9be86f44e5d50a206f4a71a27",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/ldo_easy_01"
+    },
+    {
+      "id": "ldo_easy_03",
+      "family": "3d7c60d9112ecf813f6db1bf5aad3db70b2850bee0162e367783d4cf61b283a0",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/ldo_easy_03"
+    },
+    {
+      "id": "ldo_medium_02",
+      "family": "268b249155cebf555a37d784846b9d732840b56dfcc28fe13a8a4e13375b9686",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/ldo_medium_02"
+    },
+    {
+      "id": "ldo_medium_04",
+      "family": "93b52b8ee00c4d2d9c6e7579e8745ff9c1c10da2fa10ddfe1b733496e0c867a2",
+      "stratum": "LDO",
+      "benchmark_category": "LDO",
+      "folder": "data/amschem/core40/cases/LDO/ldo_medium_04"
+    }
+  ],
+  "file_sha256": {
+    "data/gnn/test_core40.jsonl": "de607ee57e19b20cadb92360b22a11abfaa4a2333d38411ad5bc5e5dd8fadff3",
+    "data/review_gnn_20261120/pred_core40.json": "a2d2a0d59fc7dbde7399ebc5d0671695543ede86e1c95590d07968675f30d6b1",
+    "data/amschem/core40/cases/Bandgap/Bandgap-01/ground_truth.geometry.ir.json": "525b9939f9740735b479ff3368726e1a25873c79e9bf7a8b735c843be901f27d",
+    "data/amschem/core40/cases/Bandgap/Bandgap-01/netlist.scs": "ae7b633e986481525afba77178157a2cb16953922fc8b7ec850ee8ddcaebac55",
+    "data/amschem/core40/cases/Bandgap/Bandgap-03/ground_truth.geometry.ir.json": "5d0eb07a0367acc079cad593ed82b327c577042f8e5e0dd2431a1f9aef681af8",
+    "data/amschem/core40/cases/Bandgap/Bandgap-03/netlist.scs": "272c46392dd15e91f0c6bfede4c3b7e9f469a01edd4ba453b9044df8a8317829",
+    "data/amschem/core40/cases/Bandgap/Bandgap-06/ground_truth.geometry.ir.json": "5ab841766b7825a0c14914d50f87c7d84503a7015d6ffd550f6b1f1bc69cd736",
+    "data/amschem/core40/cases/Bandgap/Bandgap-06/netlist.scs": "5cbe1b24d3bc8b0f09364d764272b9f46fd210b6ad441474ecf88d4b1c66135e",
+    "data/amschem/core40/cases/Bandgap/Bandgap-07/ground_truth.geometry.ir.json": "5a7a65815e4b873afeadf3f85965c0f999c43b38d23ea5b2338016811830a648",
+    "data/amschem/core40/cases/Bandgap/Bandgap-07/netlist.scs": "db493b20cd8fe1651349f2ac230e2dd18d2e1e0fa21315893966abfa047258c8",
+    "data/amschem/core40/cases/Bandgap/Bandgap-11/ground_truth.geometry.ir.json": "d1c9a33da623de4b95d7a27e4da5fda0d13653473d0bf997503d4019acbe9c76",
+    "data/amschem/core40/cases/Bandgap/Bandgap-11/netlist.scs": "8df1f46abbdad6f5c87d8421da33cf6c096db87299051bc836a9f60bdce05b18",
+    "data/amschem/core40/cases/Bandgap/Bandgap-14/ground_truth.geometry.ir.json": "deeb2c9259a2bc6f6b4438569cb96a27a2f735eff570a8e15843436482684325",
+    "data/amschem/core40/cases/Bandgap/Bandgap-14/netlist.scs": "e7af3995bbf5b2d440a3f6ba2c1c5bc9f1cc0df156760b5aca74701a7380cd32",
+    "data/amschem/core40/cases/Bandgap/Bandgap-15/ground_truth.geometry.ir.json": "bbe95b5ef4a5c30120fe25dc9a6ca8dba0e77f334a922caa73f1dd3f03dbf6b5",
+    "data/amschem/core40/cases/Bandgap/Bandgap-15/netlist.scs": "2c6b2bfadfe65c7fb5a5220611192424a7fa2a4ee626738130009ff3c56ad5a8",
+    "data/amschem/core40/cases/Comparator/Comparator-02/ground_truth.geometry.ir.json": "b2a493dd345dd8c8a2a5c4aa07cf57f75a720da93f8c2c34a7e57dcffa053994",
+    "data/amschem/core40/cases/Comparator/Comparator-02/netlist.scs": "26a5c6e9c5107fdd3e3e86f29367056f2e053221cc2aeb388e659b605b5599c4",
+    "data/amschem/core40/cases/Comparator/Comparator-06/ground_truth.geometry.ir.json": "e68e89a580adc839a4ca657b4b028c3b4c1e64a27d27e78fcd4a609e997568df",
+    "data/amschem/core40/cases/Comparator/Comparator-06/netlist.scs": "a52ba80467f2ff3f5065ad14a9827f95fa0830f263cb7c9ef25af4786749505d",
+    "data/amschem/core40/cases/Comparator/Comparator-07/ground_truth.geometry.ir.json": "86850851a03335a1cd28721476652c1c3f0b2db7baa617233c222aa467441c23",
+    "data/amschem/core40/cases/Comparator/Comparator-07/netlist.scs": "ba8cfe51c7b5f599da6e8c3cbc4594580204987f3448a666b8e988a25df6202a",
+    "data/amschem/core40/cases/Comparator/Comparator-12/ground_truth.geometry.ir.json": "aca1588dcddb0a8e9ddac185e3f859a4d2b01d6b8b1ee63c0948a4aa1eaa00be",
+    "data/amschem/core40/cases/Comparator/Comparator-12/netlist.scs": "694d71d6aadd1389806046818ac44e366403d8ea95a731a1da9cd10bdeb6d97b",
+    "data/amschem/core40/cases/Comparator/Comparator-14/ground_truth.geometry.ir.json": "b2bf0b98ca84b98cadab87db124b93f5107ab7f0cfc4fd7030f40aeb7b22f3d2",
+    "data/amschem/core40/cases/Comparator/Comparator-14/netlist.scs": "4cffc60603c387692f1ea1dc7a1d6b9691aaee81a37c075cfabac8df4c2f8a73",
+    "data/amschem/core40/cases/Comparator/comparator_easy_01/ground_truth.geometry.ir.json": "6c82e94896a9d2e3190f906ce25e7ee6c0c8375d65921cec7e7988a292084952",
+    "data/amschem/core40/cases/Comparator/comparator_easy_01/netlist.scs": "1204c92c8e8040f1ade9423521f5d3da6484414df5cef0e7b5b20a71e979c271",
+    "data/amschem/core40/cases/Comparator/comparator_easy_03/ground_truth.geometry.ir.json": "eb9e5b058afac61b78cc98bcf4cca86cc833c48a522b91f66ca09a2e814b7739",
+    "data/amschem/core40/cases/Comparator/comparator_easy_03/netlist.scs": "2088d891774e5ba826ec4cd60967e2f1790e96048b126b4d11e551a77600f97f",
+    "data/amschem/core40/cases/Comparator/comparator_medium_01/ground_truth.geometry.ir.json": "101213b084f457e9db66989f8029ea83e72e5b6da4404b8244e7abd548a02c73",
+    "data/amschem/core40/cases/Comparator/comparator_medium_01/netlist.scs": "358111b474c7f8bd300ae85bb606a0a42d746f82b26280b4f71beafed6a817df",
+    "data/amschem/core40/cases/DIDO/DIDO-04/ground_truth.geometry.ir.json": "6d90805d54cdc4557aa6007c82b83062f8555b11b215bf3e2bba1607e6491740",
+    "data/amschem/core40/cases/DIDO/DIDO-04/netlist.scs": "481736c6e7190cca4442434a4ef3d54c72e90a2bd9c0b2c73d344ad527916031",
+    "data/amschem/core40/cases/DIDO/DIDO-07/ground_truth.geometry.ir.json": "b203f97196eccf0b5ea6fbc953c04eaab37a278e09d5127dbc5f538e2d00b723",
+    "data/amschem/core40/cases/DIDO/DIDO-07/netlist.scs": "f64de92dbfc6240ecb9d20e5e4609ca1efb81747e17f5dcecf1aedf37e751b25",
+    "data/amschem/core40/cases/DIDO/dido_easy_01/ground_truth.geometry.ir.json": "647c7f9e4e7a8292d42b1346442e2c6ec88a76a87f506e65353c941fc2c0273d",
+    "data/amschem/core40/cases/DIDO/dido_easy_01/netlist.scs": "3c7cc258591013843e488d80ada23e5166b415a65c4eff26e12254c02013ab4f",
+    "data/amschem/core40/cases/DIDO/dido_medium_01/ground_truth.geometry.ir.json": "6108a62c61b02628f7f77ccb60cc40b2d58116b26cb942e3e8a237453b2abd33",
+    "data/amschem/core40/cases/DIDO/dido_medium_01/netlist.scs": "941a07522b9f1c668820f439af3db6b060739d6accd1fec18879218b80a70812",
+    "data/amschem/core40/cases/DIDO/dido_medium_02/ground_truth.geometry.ir.json": "3287a4ef2e55577a74a783399fa121b8159816f2714fa0b9367449086ab72cb5",
+    "data/amschem/core40/cases/DIDO/dido_medium_02/netlist.scs": "47c9203c0f7febc501846b73549297c2f922e5ab53bb6d336b4bcfe6db7d6462",
+    "data/amschem/core40/cases/DIDO/dido_medium_03/ground_truth.geometry.ir.json": "b555d37e94a42cd7c97c72c8e0c7d24715fe51b41676baa4df5ddfaad50d825a",
+    "data/amschem/core40/cases/DIDO/dido_medium_03/netlist.scs": "d3b86a10b6af6d3ffa63888d9c3cfae6a9b770e8df7687b7112e071f9c2fbd60",
+    "data/amschem/core40/cases/DIDO/dido_medium_04/ground_truth.geometry.ir.json": "19e8b4cfedf68e016c33bda982367a50b02962a93d5e7f1a3205bba9c42da173",
+    "data/amschem/core40/cases/DIDO/dido_medium_04/netlist.scs": "61a790b936b0f729ccc323ebe7bf5b84bb4a32624a31dddbc594315f6f1925d1",
+    "data/amschem/core40/cases/DISO/DISO-01/ground_truth.geometry.ir.json": "10f7a1242947e0982474a3237bff3b6528f91202736a848a4f216fe16da62a96",
+    "data/amschem/core40/cases/DISO/DISO-01/netlist.scs": "ea2533635c6be6b918dbc85fc68c9433c963b9b88837fda95580542c599f6766",
+    "data/amschem/core40/cases/DISO/DISO-06/ground_truth.geometry.ir.json": "7040325b006d598faa8f1c491ce16bc5bf0a4cb3ffbfe72b0b0fcb2329b65cde",
+    "data/amschem/core40/cases/DISO/DISO-06/netlist.scs": "3127ba2bc40908004600e50cfd82965ea9f2b615106f13e9ba0b76d084380370",
+    "data/amschem/core40/cases/DISO/diso_easy_01/ground_truth.geometry.ir.json": "c1f122d0c7fa4132c67e8f317e6db3d831b09859ec9ec70e96aad19c552667d0",
+    "data/amschem/core40/cases/DISO/diso_easy_01/netlist.scs": "efede62623096ae8553705438829d9747a9f0d1c284a3fe54450b64c7d4b9e14",
+    "data/amschem/core40/cases/DISO/diso_easy_02/ground_truth.geometry.ir.json": "547df808519fb9086d4dc436ada43572d8f4a5a2332aa072217691126bbff78f",
+    "data/amschem/core40/cases/DISO/diso_easy_02/netlist.scs": "b875f04dd5847ff8d0710a298846542b63c2dc81f2ad7bf20ba6d6d447a67961",
+    "data/amschem/core40/cases/DISO/diso_hard_01/ground_truth.geometry.ir.json": "561d484d1b34918a0d2f70bea488cb6ac6c0273d08b27c953243b1b82dfa246b",
+    "data/amschem/core40/cases/DISO/diso_hard_01/netlist.scs": "e921e666cbb70c0c2ca25abd047b6ada13986deca2676e262069cfe5b3f3c45a",
+    "data/amschem/core40/cases/DISO/diso_medium_01/ground_truth.geometry.ir.json": "b5195159471f464dff9c5285f331499b8b87cc823698ad9e695e1622973fb702",
+    "data/amschem/core40/cases/DISO/diso_medium_01/netlist.scs": "b7eb6a179fb1d2aeb4efbe0d8046c93c7ffb7b3aa79948604fe7ff3960b86ae1",
+    "data/amschem/core40/cases/DISO/diso_medium_02/ground_truth.geometry.ir.json": "e2892f36a639322872970b29132562da7f8d0a2da7642e2fc2316e676a4c16f5",
+    "data/amschem/core40/cases/DISO/diso_medium_02/netlist.scs": "2b0a81f2588fd8114023efddedd3109e5ca6966d4c068614187082b3e7e3fdb4",
+    "data/amschem/core40/cases/LDO/LDO-04/ground_truth.geometry.ir.json": "4ae75bfa0e9e6ba20b4c835ab31fa92aeb145bb1a1b0538692fe096737ffc9e7",
+    "data/amschem/core40/cases/LDO/LDO-04/netlist.scs": "356c339983e3078e2ddde9de99f4a3f7057129b2458111f1c0e2ebd30f702d50",
+    "data/amschem/core40/cases/LDO/LDO-05/ground_truth.geometry.ir.json": "0a4c2fce627d3dfd2855b174ffd17e66c5525d594752ba002d40a47f33b479c8",
+    "data/amschem/core40/cases/LDO/LDO-05/netlist.scs": "82603cc75e4709b19b5c53058d25dd5e6301cd9a6b2a37fb74f4faaab7318467",
+    "data/amschem/core40/cases/LDO/LDO-06/ground_truth.geometry.ir.json": "4b689e24b3b8aef4fdc21040585bbf20834d04a36842ee58c7bdb1cb85029662",
+    "data/amschem/core40/cases/LDO/LDO-06/netlist.scs": "a0ccc4daa8355151f1771f754536faec737a3bb81d83068b755c2716c63535b0",
+    "data/amschem/core40/cases/LDO/LDO-07/ground_truth.geometry.ir.json": "cb8d3c537f7b5402fb8ea38bfa1ded66973d2f71ddac4c7a77e8ba2bf6cd35e2",
+    "data/amschem/core40/cases/LDO/LDO-07/netlist.scs": "80faf5812b2a3ccfcf51915c8dfbbfab515b47b8cb4e7ac62d2eadc679b54b06",
+    "data/amschem/core40/cases/LDO/ldo_easy_01/ground_truth.geometry.ir.json": "3e94f6288a26f8d5459750ecd9f06033fd8548c7d1fe2abc8da50dfa3eba636f",
+    "data/amschem/core40/cases/LDO/ldo_easy_01/netlist.scs": "f90af47ffce310afbbf99d54df54042ba9fc348f4bccf48dfea751e8fda5f222",
+    "data/amschem/core40/cases/LDO/ldo_easy_03/ground_truth.geometry.ir.json": "827591047df457a86c895d4bbbc0db8f0e1d48b2538f6a87d0abc91f1e8a370f",
+    "data/amschem/core40/cases/LDO/ldo_easy_03/netlist.scs": "cde6025420f58f2ac8a8cdd5bda09a705c46b57da6fc52d1a7bb63d816167e84",
+    "data/amschem/core40/cases/LDO/ldo_medium_02/ground_truth.geometry.ir.json": "518a65f04c78c818925227bca694d005da42b2008671f4b14626fe5919ff53d5",
+    "data/amschem/core40/cases/LDO/ldo_medium_02/netlist.scs": "b460d079882810531839adbb37813706a81071f58c5abc8837e4a037773c28ff",
+    "data/amschem/core40/cases/LDO/ldo_medium_04/ground_truth.geometry.ir.json": "b85ce6e806615f7bf4f2b3be5e022f7beb33be8e405c25bcc4f796ec26bc526b",
+    "data/amschem/core40/cases/LDO/ldo_medium_04/netlist.scs": "c8413df6f83e62f71c0abefd03eb6dd5eec0122ad4f840b3bf9bb7ef4dd69831",
+    "data/amschem/core40/cases/SISO/SISO-01/ground_truth.geometry.ir.json": "a3597e54e34da78ed404c29178c09523fc08ebadc24d05b081dc58d7f87dfd4e",
+    "data/amschem/core40/cases/SISO/SISO-01/netlist.scs": "956d15bf8c2ad10459415fcc7e15727acc27b38e8428f0bd92810834d8ea9dc6",
+    "data/amschem/core40/cases/SISO/SISO-03/ground_truth.geometry.ir.json": "00252f958f5f937d51b0df84ed4ed2d4ab0f23447c75cded88d3ae380cb3b9a7",
+    "data/amschem/core40/cases/SISO/SISO-03/netlist.scs": "f1f3c3a6c9694309993aea83dad1884f510deaa23b51abc362e8ab8d5f219745",
+    "data/amschem/core40/cases/SISO/SISO-04/ground_truth.geometry.ir.json": "3f03174bf83d543fddc16579fddd7e4c92bb4cca4763d7e9eba2db408f0964e9",
+    "data/amschem/core40/cases/SISO/SISO-04/netlist.scs": "4c630fd3ec8505c9b22fe9f8c3d00b6855e8e1bc8a5cc713189ebe717012a409"
+  },
+  "reference_warning": "Prior converter found five connectivity inconsistencies; preserve and report without correction."
+}

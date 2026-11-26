@@ -1,0 +1,32 @@
+# Final integration preparation
+
+**Decision: BLOCKED for team integration/final evaluation.** The validated current pipeline passes permitted regressions, but the combined main integration is not yet a reviewed, reproducible release. Research is complete: all recorded NO-GO decisions remain accepted, and no new optimization is started.
+
+## Frozen recommendation
+
+Historical supervised_balanced_s1 (SHA25647acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133), original inference schema, augmentation false, use_rel=false, gate_side=wire, unchanged configs/layout.json thresholds/weights, narrow verified op-amp geometry, optional provenance false, unchanged grid router/renderer. [production_manifest.json](production_manifest.json) identifies the exact current working-tree overlay; HEAD alone is not the release. T3 remains preserved at d0f9a1784d98effbb5f8fdd0824c68913348e309, not falsely represented as present on this branch.
+
+## Findings that block integration
+
+1. **T3 compatibility:** src/schemgen/layered_layout.py and --mode layered are absent here. Separate T3 commit predates T4/T6. Its absolute-coordinate adapter omits model=d.model, so an unchanged port would bypass the op-amp fix; it routes through the old simple router. Its same-named generate_from_positions import would conflict with the solver's local import in the current CLI if combined naively. Preserve that branch and require a reviewed adapter/CLI port plus synthetic tests; none was implemented now.
+2. **Source/review boundary:** user-selected target is main. Locally cached origin/main is ad11119; HEAD8245ff5 is8 commits ahead, including teammates' GNN/renderer/solver/router stack. Three tracked files are dirty and research/tests are untracked. No remote fetch or merge was performed; maintainers must confirm the live base and approved change set.
+3. **Packaging:** pyproject.toml declares no OR-Tools dependency even though solver imports it. Current109 tests use local dependency directories (OR-Tools9.15.6755/NumPy2.4.6), so they are not a clean-install guarantee. Main integration needs a reviewed environment/dependency contract. CLI defaults remain simple/simple and SolverOptions() differs from from_config(); use explicit solver/grid/config arguments.
+4. **Test/source archival boundary:** test_structural_constraint_coverage_audit.py imports runs/structural_constraint_coverage_audit/audit.py. Committing the test without that helper fails on a clean checkout. Runs/ is not ignored and holds 571.1 MiB of evidence, including research checkpoints/copied datasets; avoid broad staging. No cleanup or ignore rules were changed.
+5. **Final evaluation qualifications:** metadata-only family review gives42 isolated audit IDs/42 families from the existing100, with58 train-linked IDs excluded from the primary isolation summary. Historical checkpoint selection already used all283 validation records. Core40 was repeatedly evaluated/inspected historically; it is not untouched. Exact train/Core40 graph-hash overlap and heuristic train/development Core40 links are0, but this does not erase exposure. The existing Core40 evaluator lacks several required fields and normalizes area differently; the frozen plan explicitly separates legacy and fixed-H metrics. Review remaining evaluator bookkeeping/T3 support before execution. Historical Core40 official validity100% did not imply exact extraction (op-amp prior record11/40 exact); final results must report failures rather than assume correctness.
+
+## Verification actually executed
+
+- Complete current-branch tests/ discovery: **109 passed,3 deselected**, exit0. Explicit exclusions: two Core40 evaluation/rendering tests and one real training-update test; [test_results.txt](test_results.txt) lists exact node IDs/reasons. Audit-named helper tests use synthetic fixtures and were included. The stubbed supervised CLI test performs no real training. T3's branch-only suite was not run or claimed passing on this branch.
+- Historical checkpoint loaded with weights_only=True; strict state-dict match,985,116 parameters. No forward/inference, training or weight changes. predict() AST matches HEAD;98 frozen development cache records match the original schema/class/probability dimensions. Augmentation and trace defaults are false; effective production config is use_rel=false/gate_side=wire.
+- Metadata-only family review uses original graph/source/hash rule, no sealed label/prediction scoring or drawing generation. Train2,499, validation283, Core40 metadata40. Existing dev98/95 families; isolated audit42/42 families. Reference/Circuit input files were byte-fingerprinted only.
+- Preservation:2,053 pre-existing source/doc/config/prior-artifact files hashed, including complete Phase1–6 evidence. Final checks verify unchanged bytes. No production files, configs, models or past outputs were edited; all additions are under this preparation directory. No commit/push/rebase/merge or new optimization/benchmark run.
+
+## Deliverables and remaining approval decisions
+
+- [Repository inventory](repository_change_inventory.md): categories A–F and complete JSON path inventory/classification.
+- [Proposed commit plan](proposed_commit_plan.md): reviewable production patches, optional research separation, source/test dependency closure and archival boundaries. No steps executed.
+- [Final evaluation protocol](final_evaluation_protocol.md): frozen methodology, qualified audit42/full100 strata, exposed Core40, GNN/grid/planned-layered methods, identical downstream settings, normalization/runtime/failure rules. **Prepared, not executed.**
+- [Experiment summary](experiment_summary.md): production correction vs observability, oracles and rejected hypotheses.
+- [Compatibility checks](compatibility_checks.json), [dataset separation](dataset_separation_review.json), [integration decision](integration_decision.json), [dataset byte manifest](dataset_file_manifest.json).
+
+User/team decisions still required: accept the actual main integration base and patch scope; assign/approve T3 compatibility port and T6 provenance review; approve dependency/helper packaging; choose optional research-source retention and evidence publication scope; accept the qualified final evaluation claims and evaluator bookkeeping. No approval is inferred from successful unit tests. Stop here with the recommended production behavior frozen and the integration plan ready for review.

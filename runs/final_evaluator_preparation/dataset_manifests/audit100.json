@@ -1,0 +1,566 @@
+{
+  "schema_version": 1,
+  "exposure": "Historical checkpoint selected on original283 validation records; audit is not untouched. Core40 repeatedly evaluated/inspected; not untouched.",
+  "no_post_evaluation_tuning": true,
+  "family_review_sha256": "41dca9e085d083b6427db692d31bf9a196f1d100b9f6905f49406eb71952a745",
+  "family_review": "runs/final_integration_preparation/dataset_separation_review.json",
+  "prediction_classes": {
+    "orient": [
+      "right|1",
+      "right|-1",
+      "right|0",
+      "right|x",
+      "left|1",
+      "left|-1",
+      "left|0",
+      "left|x",
+      "down|1",
+      "down|-1",
+      "down|0",
+      "down|x",
+      "up|1",
+      "up|-1",
+      "up|0",
+      "up|x"
+    ],
+    "rel": [
+      "left",
+      "right",
+      "above",
+      "below"
+    ],
+    "h3": [
+      "left",
+      "same",
+      "right"
+    ],
+    "v3": [
+      "above",
+      "same",
+      "below"
+    ],
+    "sym": [
+      "no",
+      "yes"
+    ]
+  },
+  "checkpoint_sha256": "47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133",
+  "cache_provenance": "Historical bytes frozen; team must approve original-checkpoint/cache linkage before final execution.",
+  "name": "audit100",
+  "format": "analoggenie",
+  "inputs": {
+    "records": "data/diagnosis_20261123/val.jsonl",
+    "predictions": "data/diagnosis_20261123/pred_val.json",
+    "netlists": "data/diagnosis_20261123/analoggenie_netlists_spice.jsonl",
+    "references": "data/diagnosis_20261123/analoggenie_schematics.tar.gz"
+  },
+  "cases": [
+    {
+      "id": "ag-1086:dut",
+      "family": "1d1256ad96c33c7551654d9ec24aa58edd54ce43b7252c78e4ef75d483403307",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1144:dut",
+      "family": "7331ea24c287d2d7a8da2fa446399d16a7a4db23ae4c2439a42c7b8f2ac69ffe",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1201:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1203:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1207:dut",
+      "family": "72c2e75c3418627a7ddeecc5a65a1f51faa46fc007c741d0e2f0a0101bfbd785",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1254:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1254:dut",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1259:dut",
+      "family": "d3cff0253d6eb944e01d509df2621e46b212dc11d5afbe687cd2f30cb07ec8ec",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1260:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1268:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1277:dut",
+      "family": "76de7082d39e4ee5080efd925873d69d7c8a6aa9c8c9d8d3eae36c230d6d4e54",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1288:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-129:dut",
+      "family": "c86201ac3d6a85da08d8bccbaa73ee44c505c436719c3ec0c9db7ff1d083547a",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1309:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1312:isr",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1314:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1315:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1317:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1320:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1326:EA",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1326:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1330:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1333:EA",
+      "family": "c7f3022890c8e88d31dd9fffd8e2663c965d663bc4a7a464bd379783185d8f9f",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1342:EA",
+      "family": "2091d628daca5ead62cd11d0b82b4df4e3c6e9ef281f84a345caf25eaf48c2a8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1349:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1350:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1353:ISR",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1369:dut",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1374:dut",
+      "family": "583a94f87807ead094d08132f2a6c48c23f37af19b324edf931574585aaac3a0",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1380:dut",
+      "family": "85fa155a2fedf153f73e24ecd9e30ae73990673df9876eeee53b9cf03a418cb8",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1388:dut",
+      "family": "5bbb51ea942fe484b3875f30342c31cd3820681499192e74adf31d955f5f636f",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1395:dut",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1401:dut",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1445:comparator",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1485:opamp",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1501:opamp",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1503:opamp",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1521:dut",
+      "family": "5feb9e2d7b9c4d4ee012399f3baeec81a88a70e5599ddedb4f228032e5fa4333",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1591:A1",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1648:opamp",
+      "family": "ff6f1899f5937f024dd70a29b3a2fb80d20d87133ab99ff98c0cf4cc5c5f2c9c",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1652:dut",
+      "family": "8a468a551818ba9666e137adde6839fdb7ba5c33717fd5c81bff526fde4082f6",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1654:dut",
+      "family": "d5c0d528c6035c11bd7cf3780bfc48b8ee975f9c71a343fcf3af706bbc8c6629",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1675:A1",
+      "family": "3ed459b4c6509f7a3e4ede0c6892006e49d08912636ce6e4d88ecdd769b2ddb5",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1685:dut",
+      "family": "4507f3ab7a15f2af0f15e84c3a108b9a716d291ae9906927eda700c12f92734c",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-1741:dut",
+      "family": "53b59d6821c69498c65e854dd311dbaa55415e0bb1b3ad6b23c1c8c066988a36",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1745:dut",
+      "family": "53b59d6821c69498c65e854dd311dbaa55415e0bb1b3ad6b23c1c8c066988a36",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1747:dut",
+      "family": "53b59d6821c69498c65e854dd311dbaa55415e0bb1b3ad6b23c1c8c066988a36",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-1755:opamp",
+      "family": "a1edaa21032d3a7578675fd52aa38b4ac4b34fda8bb31c599ca02e8641527eb0",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-191:dut",
+      "family": "d71666007b87e229678409a7bb7a39efb8dd17b39487bf1e552f940ad652c2c0",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2182:Opamp",
+      "family": "6b33209e674cbe1129c2ceb2a952fd5bb7dd8c5a1af90f3b2512a84ecebe3f78",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-221:dut",
+      "family": "651ad254f16f99ef2079e4dd19eabeaef30bdfaa3e766d4d0d37c7535f0dca5c",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2221:opamp",
+      "family": "d796c48b8e54a1499cbb1992a788f9ea56de13e1d54a05bd8d0d2135bb393b09",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2226:Opamp",
+      "family": "9624afff63983253e4306586891b4f2e56bb3d3d2b403e97657558bc707c5baa",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2256:dut",
+      "family": "739145f87f3a274db967b7302a0fd63dada5bef9b2ff39969ce04c3d932c8442",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2277:dut",
+      "family": "d28ed8c39b0ff8a230f009e12bd864cb023ad93bf1ab8f3ff897f1431bf5f242",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2293:dut",
+      "family": "0b2c0751df201c7abd26277521af4040ce8d367da5167d7ebc1c3535c781cc3b",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2299:dut",
+      "family": "f9572d83253455054bc1031046c072e66a046e818ca87a56df4d382ea39add9e",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2314:dut",
+      "family": "5616ea5fb088274d72f11edcf436c609b726e5558eceb69d6d45e986f6c6d863",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2343:bias",
+      "family": "0b50cd26311fecbe7c4598a6a5b3848b0bf6410fe43cc63f66506a2b2c28500a",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2382:dut",
+      "family": "3282f38dcb255553dade646a39af64fddb3f5522695cbefcb8be7e1f83fb357b",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2383:EA",
+      "family": "4295aed314cede600d9b1662f45be0a538dc4827f09f35c13e9bf3396e0d352c",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2392:dut",
+      "family": "186faa974dca5f6812ef36889f1646db4dc90e92076431174fa00d33cfbf7709",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2400:dut",
+      "family": "bb24639737dd70c78fbb066c85790ba972fc81a7888c2b88c04776b26430a035",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2433:Bias",
+      "family": "0b50cd26311fecbe7c4598a6a5b3848b0bf6410fe43cc63f66506a2b2c28500a",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2448:dut",
+      "family": "27192864ac72101ec237b16d178d5c498e33aab22ee147aed7f32fea86fbd12f",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2467:dut",
+      "family": "66f5120fba8ebb79991c012da19b3df3a9531b710dac303eae76d98049ea80f5",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2493:dut",
+      "family": "e1ccf2b8c4825d6916a3c3d79117ee3751cc5aacbd65dbc1c009b5fc80a1dcba",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2503:dut",
+      "family": "7f2374a7525b969652c77a38ccff9ce0552dfd35dd1c6600bbba944e14e700e3",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2513:dut",
+      "family": "3a74016c49841917d168c72aa17336ca2d356004e8f3e927d3a8064bb2fd6b7a",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2523:dut",
+      "family": "2aef7efc8b97317c5150c1e72ad0cd4bb34831644be451f538f5e6df30198540",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2545:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2547:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2583:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2587:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2588:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2589:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2593:dut",
+      "family": "20d5a400d620478ffc4350dbff008dc77e02f560064898d219cfe703fefd40b8",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-2657:opamp",
+      "family": "99777a9bfed00fce8c2d7179b8823e96712ae88e50d073874dae89d0f8890d5d",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-275:dut",
+      "family": "33c489c1caedc2f6cd32613648272f7edbb890898dd962329e2d4e34d6f43004",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-2851:dut",
+      "family": "30df3c60bafad94f7072375347e90724b8777c60b8e671fa9fb44e530bbc8a31",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-287:dut",
+      "family": "9cf524b4ea17bbe7a251041613bcad0b5ba4809c708f243542cfe5b14f300430",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-299:dut",
+      "family": "809763a2fb71b1d6807ec287c35208c6a721d22b3e70970cbdc6b9c984ac44ff",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-3142:opamp",
+      "family": "8911e69fece8e25a07d8a040995002f674161a93d9d55d4a05fff2a37c0a9517",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-3295:opamp",
+      "family": "73f1b78048ddba5b3361514ba4163ad1cab3aa83d43aac813bc58eaf844fddee",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-3326:opamp",
+      "family": "73f1b78048ddba5b3361514ba4163ad1cab3aa83d43aac813bc58eaf844fddee",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-373:dut",
+      "family": "d527c6148ad83895153e9cfc12553e5efa7633a8aac98dd9f2b248e16f3eef1b",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-383:dut",
+      "family": "04bdd3614eb66d981ab6b5e007770a779fdb4813cb539d125c06ccfd4f9b5856",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-410:dut",
+      "family": "2469fe17b9f4d1c6d5cc92e15a53db626fa0a98db29e1ac79bd3a5a4ebf5df8b",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-518:dut",
+      "family": "14487d1def542068fb746a6382e798d87b4a2a7de2504a92d3c1027674d37296",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-611:dut",
+      "family": "8f21c5c0fb44d399d4c06ba55d42d10b6297f16908abe009abe59cfa212c07e7",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-648:dut",
+      "family": "c171e0b67ddd8cbb072840dc727807b0f602014361b3124c3555c2cc1d985ff8",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-717:dut",
+      "family": "1bc6dbf02c1c373d199c99a5d1976375a041115d5bffe78e13d80fe39704bf5e",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-805:dut",
+      "family": "f6734a19fcfc334c16b5b461edfe40cab922607c8d4733133ee205cf76b30bac",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-811:dut",
+      "family": "f01f03b4d9550985f6d2843a0be41a20a4b638d0881bb0567729add6c8289ef4",
+      "stratum": "train_linked"
+    },
+    {
+      "id": "ag-871:dut",
+      "family": "ce4994169459873f11df8c6e687e0a6a68cef00bd29b58279adfd6b44da3a05e",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-890:dut",
+      "family": "78fb92b5d61040afc19a60f8489e71421d2e1d6ddeacb9ca36780a2a4ede65f3",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-912:dut",
+      "family": "c7f5cf9ec65a5b43d05c8a33145e08bcd1a2d9cf1f6171311d89f42ceeaa0433",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-955:dut",
+      "family": "5d70970d4375998c3772a1aeee0c1ac077b2ca22906997595119f881a742c09e",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-974:dut",
+      "family": "cdd7071a779610c434037012a1808c53732a7194c7935d2eef6dce0b9b2e8f4f",
+      "stratum": "isolated"
+    },
+    {
+      "id": "ag-984:dut",
+      "family": "55a735778d06c5332acc4ffbe78c39d0066adde66608cf3b1153a429fbcdbb3c",
+      "stratum": "isolated"
+    }
+  ],
+  "file_sha256": {
+    "data/diagnosis_20261123/val.jsonl": "ffc7a3191306cfc4dbd0f7b67d08e062e1c2173471f792374ea5a089ca5787bd",
+    "data/diagnosis_20261123/pred_val.json": "e0f6e7a0e5f2a3a87d6da531479311f43f7f4fdf96c1dee8fa4c4c9467d7c4bb",
+    "data/diagnosis_20261123/analoggenie_netlists_spice.jsonl": "67c6629d572af000384d67afea32c6eaf857255a475c1a8ced2a5e8656881ec4",
+    "data/diagnosis_20261123/analoggenie_schematics.tar.gz": "745a57ab49f2f594cac409c36dde980508d33dcdc62f0062587ac4076ce28d78"
+  },
+  "summary_role": "descriptive appendix; stratum summaries mandatory, All is not an isolation claim"
+}
