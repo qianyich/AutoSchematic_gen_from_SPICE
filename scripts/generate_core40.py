@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the 40 Core40 netlists with the simple placer and router (docs/GNN.md 7).
+"""Draw the 40 Core40 netlists at Level 1 or Level 2, or as the layered baseline (README, Levels).
+
+Level 1 uses the simple placer and router of docs/GNN.md 7, the defaults. Level 2 uses --placer solver
+--router grid. --mode layered draws the T3 baseline.
 
 Modes
 -----

@@ -5,12 +5,14 @@ It builds on `docs/FORMAT.md`, `docs/METRICS.md`, `docs/GNN.md` and the results 
 
 ## 0. Shared ground
 
-### 0.1 One pipeline for every method
+### 0.1 One pipeline for every Level 2 method
 
 ```
 netlist --(T1)--> Cell --(constraint source: GNN, rules or oracle)--> prediction file --(T6 solver)--> positions, orientations
         --(T4 router)--> Schematic --(T2 checks and scores)--> CSV and summary
 ```
+
+Level 1 replaces the T6 solver and the T4 router by the simple placer and router of `schemgen.simple_layout` (README, Levels). The layered baseline (T3) needs no prediction file and is wired by the T4 router.
 
 - **The prediction file is the interface between the constraint sources and the solver** (`docs/GNN.md` 6): for each device the probabilities of the 16 orientation classes, for each pair (i, j), i < j, the probabilities of `rel` (left, right, above, below), `h3` (left, same, right), `v3` (above, same, below) and `sym` (no, yes). The GNN writes it (`scripts/train_gnn.py predict`), the oracle builds it from the reference labels (`schemgen.simple_layout.one_hot_prediction`), and the rule method (T5) writes it too. Then the comparison of rules and GNN differs only in the constraint source (reviewer comment 6).
 - **The schematic file is the output** (FORMAT 2). Keep the device names of the netlist, integer points on the grid of 10, and `source` naming your generator.
@@ -46,7 +48,7 @@ Area is normalised: bounding-box area / (median device height² × devices). The
 
 ### 0.4 Order of work
 
-T5 (rules) and T6 (solver) can start now and in parallel: T6 can be developed on the oracle prediction file and on the predictions of the checkpoint of section 0.5. T4 (router) can start now on the oracle placements and plugs in after T6. T3 (Level 1) and the T2 follow-ups are independent. The final comparison (section 7) needs T4, T5 and T6.
+T5 (rules) and T6 (solver) can start now and in parallel: T6 can be developed on the oracle prediction file and on the predictions of the checkpoint of section 0.5. T4 (router) can start now on the oracle placements and plugs in after T6. T3 (the layered baseline) and the T2 follow-ups are independent. The final comparison (section 7) needs T4, T5 and T6.
 
 ### 0.5 Which checkpoint to use (T4, T6)
 
@@ -127,7 +129,7 @@ On ie4090 all of these files are already in `data/`.
 
 ## 1. Asad Ullah Waraich: T6 placement solver
 
-**Goal.** Replace `place_from_predictions` of `schemgen.simple_layout` (devices ranked by a Borda count on a grid of pitch 100) with a constraint solver that reads the probabilities and returns exact coordinates.
+**Goal.** A constraint solver that reads the probabilities and returns exact coordinates. It places Level 2. `place_from_predictions` of `schemgen.simple_layout` (devices ranked by a Borda count on a grid of pitch 100) stays for Level 1.
 
 **Interface.** A new module `src/schemgen/solver.py`:
 
@@ -196,7 +198,7 @@ The output must keep FORMAT 2.4 (no connection point inside a wire; a T connecti
 4. Rip-up and reroute, up to 5 rounds, for the nets that failed, with history costs on congested cells (the idea of PathFinder).
 5. Fallbacks: a piece that still cannot be wired gets a label, as now, so every drawing stays consistent. A long bias net (wired length above 4 device pitches, or more than one crossing) is drawn with labels instead (the Analog Canvas drawing guide does this).
 6. Supply and ground: keep the markers. Optionally draw a VDD wire above the top row and a ground wire below the bottom row when 3 or more pins share them.
-7. Renderer: proper symbols (MOS with gate and arrow, BJT, resistor, capacitor, sources, ground and supply) in `scripts/render_schematic_svg.py` or a new `schemgen.render`. The report needs before-and-after figures for Level 2.
+7. Renderer: proper symbols (MOS with gate and arrow, BJT, resistor, capacitor, sources, ground and supply) in `scripts/render_schematic_svg.py` or a new `schemgen.render`. The report needs before-and-after figures: Level 1 and Level 2 (README, Levels).
 
 **Done when** (measure the router alone: the same placements, from `--mode oracle` and from the `supervised_balanced` predictions, seed 1 of section 0.5 while you develop and seeds 0 to 2 for the final numbers):
 
@@ -210,9 +212,9 @@ The output must keep FORMAT 2.4 (no connection point inside a wire; a T connecti
 
 Report the labels per drawing next to the crossings: fewer crossings bought with more labels is no gain.
 
-## 3. Boyu Yang: T3 Level 1 layout and baselines
+## 3. Boyu Yang: T3 layered layout and baselines
 
-**Goal.** The deterministic Level 1 pipeline of the proposal: a layered graph layout with orthogonal routing, no learning.
+**Goal.** A deterministic baseline without learning: a layered graph layout with orthogonal routing. The proposal called it Level 1, but Level 1 now means the plain GNN result (README, Levels).
 
 **Interface.** A placement function that needs no prediction file:
 
@@ -220,7 +222,7 @@ Report the labels per drawing next to the crossings: fewer crossings bought with
 def layered_placement(cell: Cell) -> dict[int, tuple[int, int, int, bool]]:   # device index -> (x, y, rotation, mirror)
 ```
 
-Route it with the same router as every other method, and add `--mode layered` to `scripts/generate_core40.py`.
+Route it with the T4 router, as the Level 2 methods do, and add `--mode layered` to `scripts/generate_core40.py`.
 
 **Steps.**
 
@@ -233,7 +235,7 @@ Route it with the same router as every other method, and add `--mode layered` to
 
 ## 4. Boyu Yang: T5 rule-based constraints
 
-**Goal.** The rule method of Level 2. Its output is a prediction file, so that rules and GNN go through the same solver and router.
+**Goal.** The rules as a second constraint source for Level 2. Their output is a prediction file, so that rules and GNN go through the same solver and router.
 
 **Steps.**
 
@@ -271,18 +273,19 @@ Route it with the same router as every other method, and add `--mode layered` to
 2. **Calibration.** The solver reads the probabilities as confidences: measure the calibration on validation (reliability diagram) and apply temperature scaling.
 3. **More data.** The other gallery sources (about 6,000 drawings) after a license check; synthetic circuits composed from building blocks for pretraining (T7 of the proposal); circuits with blocks and bandgaps.
 4. **Pretraining closer to placement.** Masked pin-role prediction, or contrasting equivalent pairs against near-equivalent ones with a harder positive (`docs/GNN_REPORT.md` 4).
-5. **Joint runs.** Once T6 and T4 land, rerun every configuration through them (section 7).
+5. **Joint runs.** Once T6 and T4 land, rerun every configuration at Level 1 and Level 2 (`scripts/core40_levels.py`, section 7).
 
 ## 7. Final comparison (for the report)
 
-Every row with the same solver (T6) and router (T4), 3 seeds for the learned rows, scored by `evaluate_gnn_core40.py`:
+Every row is scored by `evaluate_gnn_core40.py`, with 3 seeds for the learned rows. Level 1 uses the simple placer and router. The Level 2 rows and the oracle use the same solver (T6) and router (T4). The layered baseline has its own placement and the T4 router. `scripts/core40_levels.py` makes the two GNN rows.
 
 | Row | Constraint source | Owner |
 |---|---|---|
-| Level 1 | layered layout, no constraints (T3) | Boyu |
-| Rules | T5 prediction file | Boyu |
-| GNN | `supervised_balanced` predictions | Guangyu |
-| GNN + rules | rules override the GNN where they fire | Boyu, Guangyu |
+| Layered baseline | layered layout, no constraints (T3) | Boyu |
+| Level 1: GNN | `supervised_balanced` predictions | Guangyu |
+| Level 2: GNN | `supervised_balanced` predictions | Guangyu |
+| Level 2: rules | T5 prediction file | Boyu |
+| Level 2: GNN + rules | rules override the GNN where they fire | Boyu, Guangyu |
 | Oracle | reference labels: the ceiling of the solver and router | Asad |
 | AMSchem | its published drawings | (done) |
 | Human reference | the Core40 references | (done) |

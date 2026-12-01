@@ -3,7 +3,7 @@
 This file defines the learning part of the project: what the GNN reads, what it predicts, how it is trained, how its predictions become a schematic, and how everything is scored.
 The results are in `docs/GNN_REPORT.md`.
 
-Status: first version. The placer and the router of section 7 are the simplest that work. T4 and T6 replace them.
+Status: first version. The placer and the router of section 7 are the simplest that work. They draw Level 1. Level 2 uses the T6 solver and the T4 router (README, Levels).
 
 ## 1. Pipeline
 
@@ -116,7 +116,7 @@ The kept model is the epoch with the best mean macro-F1 over the five heads on t
 
 ## 7. Simple placer and router
 
-`schemgen.simple_layout`, used by `scripts/generate_core40.py`. It is the simplest method that gives valid drawings; T6 and T4 replace it.
+`schemgen.simple_layout`, used by `scripts/generate_core40.py`. It is the simplest method that gives valid drawings. It draws Level 1. The T6 solver and the T4 router draw Level 2.
 
 - Placer: each device scores `sum_j P(right of j) - P(left of j)` from `h3`; devices sorted by the score form columns, where neighbours join a column while their mean P(same) is above 0.5. Rows the same way from `v3`. A taken grid cell moves the later device to the next free column. Pitch 100 in x and y. The `orient` class picks the rotation and mirror of each symbol.
 - Router: supply and ground nets get a marker at every pin and no wire. Every other net is a minimum spanning tree of its pins (Manhattan distance); each edge is a straight or L-shaped wire, the first of the two L shapes that breaks no rule (no touch or overlap with another net, no pin inside the wire, no device box of another net). An edge that cannot be drawn is left out, and each piece of a net that stays apart gets a label, as does every port net. So every drawing is consistent.

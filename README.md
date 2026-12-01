@@ -3,8 +3,16 @@
 Code for the EECE7398 final project (team 5): automatic schematic generation from SPICE netlists.
 
 This repository holds the netlist readers (T1), the schematic file format, the checker and metrics (T2),
-and a first version of the placement GNN (T7, T8) with the simplest placer and router.
-The placement, routing and rule tasks (T3 to T6) build on them.
+the placement GNN (T7, T8) with the simplest placer and router, the placement solver (T6),
+the router and renderer (T4), and the layered baseline (T3).
+
+## Levels
+
+- Level 1 is the plain GNN result: the predictions of the placement GNN, placed by the simple placer and wired by the simple router (`schemgen.simple_layout`).
+- Level 2 is the optimized result: the same predictions, placed by the T6 CP-SAT solver and wired by the T4 grid router. The T5 rules can be added as a second constraint source.
+- The T3 layered layout is a baseline without learning. The proposal called it Level 1.
+
+`scripts/core40_levels.py` draws Core40 at both levels from one prediction file.
 
 ## Status
 
@@ -21,7 +29,10 @@ The placement, routing and rule tasks (T3 to T6) build on them.
 | GeometryIR converter | `schemgen.geometry_ir`, `schemgen.core40` | Done. Converts all 40 Core40 references and all 40 AMSchem outputs. |
 | Placement GNN: graphs and labels (T7) | `schemgen.gnn_data` | First version. 2,499 training and 283 validation cells from the gallery, 40 Core40 test cases. |
 | Placement GNN: model and training (T8) | `schemgen.gnn` | First version. Best mean macro-F1: 0.73 on validation, 0.60 on Core40 (docs/GNN_REPORT.md). |
-| Simplest placer and router | `schemgen.simple_layout` | First version, to be replaced by T6 and T4. All 40 Core40 drawings are valid; S_rel 0.52. |
+| Simplest placer and router | `schemgen.simple_layout` | Draws Level 1. All 40 Core40 drawings are valid. S_rel 0.52. |
+| Placement solver (T6) | `schemgen.solver` | First version. Draws Level 2 with the T4 router (docs/SOLVER.md). |
+| Router and renderer (T4) | `schemgen.router`, `schemgen.render` | First version (docs/ROUTER.md). |
+| Layered baseline (T3) | `schemgen.layered_layout` | First version. Wired by the T4 router. |
 
 ## Documents
 
@@ -30,6 +41,8 @@ The placement, routing and rule tasks (T3 to T6) build on them.
 - `docs/GNN.md`: the placement GNN: inputs, labels, model, training, the prediction file, the simple placer and router, and the metrics of the experiments.
 - `docs/GNN_REPORT.md`: the experiments of the GNN, their results and the next steps of each task.
 - `docs/TASKS.md`: the next task of each member in detail: interface, steps, and the numbers that say it is done.
+- `docs/SOLVER.md` and `docs/ROUTER.md`: the T6 solver and the T4 router, with their Core40 results.
+- `docs/INSTALLATION.md`: the tested versions and the commands of the GNN and solver pipeline.
 
 ## Setup
 
@@ -43,9 +56,9 @@ CPU PyTorch installation, checkpoint fingerprint, explicit grid/layered/GNN
 commands and permitted tests. `pip install -e ".[solver,gnn,dev]"` installs the
 full pipeline/test dependencies; use the documented CPU-wheel command first
 when reproducing the validated CPU environment. Installation does not download
-the checkpoint or any benchmark data. CLI defaults still select the historical
-simple placer/router; the validated pipeline needs explicit `--placer solver
---router grid --config configs/layout.json`.
+the checkpoint or any benchmark data. CLI defaults select the simple placer and
+router (Level 1). Level 2 needs explicit `--placer solver --router grid
+--config configs/layout.json`.
 
 ```bash
 python3 -m venv .venv
@@ -358,7 +371,7 @@ python scripts/summarize_gnn_runs.py
 
 - `build_gnn_dataset.py` writes `data/gnn/`: graphs and labels of the gallery drawings and of the Core40 references.
 - `train_gnn.py` has three commands: `supervised` (`--loss plain|balanced`, `--init` a pretrained encoder, `--freeze-encoder`), `pretrain` (contrastive, `--negatives generated|inbatch`) and `predict`.
-- `generate_core40.py` draws the 40 cases from predictions, or with `--mode grid` (no model) or `--mode oracle` (the reference labels). `--gate-rule` sets the gate side of mirrored pairs after placement.
+- `generate_core40.py` draws the 40 cases from predictions, or with `--mode grid` (no model) or `--mode oracle` (the reference labels). `--gate-rule` sets the gate side of mirrored pairs after placement. Level 1 is the default. Level 2 adds `--placer solver --router grid`. `--mode layered` draws the T3 baseline and needs `--router grid`.
 - `evaluate_gnn_core40.py` gives the AMSchem scores and the layout metrics of every case.
 - `core40_levels.py` draws the 40 cases from one prediction file twice. Level 1 is the plain GNN result (simple placer and simple router). Level 2 is the optimized result (T6 solver and T4 grid router). It scores both, writes `summary.md` and draws the reference, both levels and any `--extra` source side by side.
 - `run_gnn_experiments.sh SEED` runs every configuration of one seed; `summarize_gnn_runs.py` writes the tables of `docs/gnn_results.md`.
@@ -401,7 +414,7 @@ All metrics are deterministic code; there is no human rating.
 |---|---|---|---|
 | Asad Ullah Waraich | T6 solver | `schemgen.solver.solve_placement`: CP-SAT on the probabilities of the prediction file (confident relations hard, the rest soft), one axis per group of mirrored pairs, separate row and column pitch, gate side after placement, wirelength and area in the objective | s_rel ≥ 0.60 (now 0.522), symmetry offset ≤ 2.0 (4.49), mirrored pairs ≥ 0.85 (0.36), area ≤ 15 (31.5), valid 100 % |
 | Asad Ullah Waraich | T4 router | `schemgen.router.route`: A* Steiner trees on a grid of 10 with bend and crossing costs, mirrored routing of mirrored pairs, rip-up and reroute, labels only as a fallback and for long bias nets; a renderer with real symbols | crossings ≤ 2.5 (4.93), labels ≤ 5 per drawing (9.8), bends ≤ 10 (11.2), valid 100 % |
-| Boyu Yang | T3 Level 1 | `layered_placement`: rows along the supply-to-ground path, barycentre ordering in each row, default orientations; netlistsvg and netlist2image as external baselines | valid 100 %, s_rel above the grid (0.271) with fewer labels (21.2) |
+| Boyu Yang | T3 layered baseline | `layered_placement`: rows along the supply-to-ground path, barycentre ordering in each row, default orientations; netlistsvg and netlist2image as external baselines | valid 100 %, s_rel above the grid (0.271) with fewer labels (21.2) |
 | Boyu Yang | T5 rules | the 18 blocks of AMSchem Table I plus BJT pairs, cross-coupled pairs and dividers, matched with networkx `GraphMatcher`; constraints written as a prediction file, so rules and GNN share the solver and router | coverage ≥ 80 % of MOS devices, mirrored-pair precision ≥ 0.8; rows rules, GNN, GNN + rules |
 | Yicheng Qian | T1, T2 | `evaluate.py --pairs`; the extra metrics of `evaluate_gnn_core40.py` and a label count moved into `schemgen.evaluate`; pytest for the labels, the oracle drawings and the prediction file; block devices in the training path; METRICS 6 decisions | pytest passes, METRICS v5, symmetry metrics in `evaluate.py` |
 | Guangyu Chen | T7, T8 | gate side relative to the partner of a pair, calibration of the probabilities, more data (other gallery sources after a license check, synthetic circuits), a pretext task closer to placement, reruns through T4 and T6 | the final comparison of `docs/TASKS.md` 7 |

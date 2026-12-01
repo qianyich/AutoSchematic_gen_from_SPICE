@@ -160,12 +160,12 @@ The script does not take pairs yet.
 All compared outputs are schematic files of FORMAT section 2.
 Every method runs on the same circuits. Results are compared circuit by circuit.
 
-1. Level 2 rule-based method against Level 2 GNN method. This is the main comparison.
-2. Each Level 2 method against the Level 1 output.
+1. Level 2 against Level 1, from the same predictions. Level 1 is the plain GNN result (the simple placer and router). Level 2 is the optimized result (the T6 solver and the T4 router). This is the main comparison.
+2. Within Level 2, the T5 rules against the GNN as the constraint source, and both together.
 3. Our output against the human drawings of the Analog Canvas gallery, converted by `schemgen.analog_canvas`. This uses held-out AnalogGenie circuits.
 4. Our output against the 40 references of the AMSchem Core40 benchmark, with the scores of section 7.
 
-External tools such as netlist2image and netlistsvg are not compared for now.
+The T3 layered layout is a baseline without learning. It is a row of the final comparison (TASKS 7). External tools such as netlist2image and netlistsvg are not compared for now.
 
 ## 6. Open choices
 
