@@ -5,11 +5,14 @@ names of the drawing alone, by the rules of docs/FORMAT.md 2.4:
 
 - the drawn pins are grouped into the derived nets of rules 1 to 4 (`derive_nets`),
 - a derived net takes the name of its markers and labels, or a free name `netN`,
-- a pin without a position joins the net that its `net` field names (rule 5).
+- a pin without a position joins the net that its `net` field names (rule 5). When no marker
+  or label gives that name, the hidden bulk of an nmos or pmos joins the net of its source if
+  the source has the same `net` field, as a three-pin MOS symbol shows it.
 
-It takes no connection and no name from the `net` field of a drawn pin or of a wire. It
-reads these fields only so that a free name `netN` is no net name of the drawing. A drawing
-whose fields are right and whose wires are wrong therefore gives another cell.
+It takes no name from the `net` field of a drawn pin or of a wire, and these fields never
+connect two drawn pins. It reads the fields of drawn pins so that a free name `netN` is no
+net name of the drawing, and to tie a hidden bulk to its source. A drawing whose fields are
+right and whose wires are wrong therefore gives another cell.
 
 `compare_cells` compares two cells as graphs. The devices are matched by name, because a
 drawing keeps the instance names of its netlist. The names of nets that are not ports are
@@ -24,7 +27,7 @@ from itertools import count
 
 from schemgen.circuit import Cell, Device
 from schemgen.connectivity import Member, derive_nets
-from schemgen.schematic import Drawing
+from schemgen.schematic import Drawing, Pin, PlacedDevice
 
 PinRef = tuple[str, str]  # (device name, pin name)
 
@@ -49,6 +52,9 @@ def extract_cell(drawing: Drawing) -> Cell:
     taken |= {thing.net for thing in (*drawing.markers, *drawing.wires, *drawing.labels)}
     free = _free_names(taken)
     names = [name if name is not None else next(free) for name in given]
+    # Every name that a marker or label gives -> the extracted name of its derived net. A net with
+    # several names (a short) is called by the first of them, but a hidden pin may use any of them.
+    alias = {member.net: name for members, name in zip(nets, names) for member in members if member.kind in ("marker", "label")}
 
     net_of_pin: dict[tuple[int, str], str] = {}  # (device index, pin name) -> net name, for drawn pins
     for members, name in zip(nets, names):
@@ -57,10 +63,34 @@ def extract_cell(drawing: Drawing) -> Cell:
                 net_of_pin[(member.index, member.pin)] = name
     devices: list[Device] = []
     for index, placed in enumerate(drawing.devices):
-        # A pin without a position joins the net that its field names, or starts a net of that name (rule 5).
-        pins = {pin.name: pin.net if pin.position is None else net_of_pin[(index, pin.name)] for pin in placed.pins}
+        pins = {}
+        for pin in placed.pins:
+            if pin.position is None:
+                pins[pin.name] = _hidden_pin_net(index, placed, pin, alias, net_of_pin)  # rule 5
+            else:
+                pins[pin.name] = net_of_pin[(index, pin.name)]
         devices.append(Device(placed.name, placed.kind, pins))
     return Cell(drawing.name, [port.name for port in drawing.ports], elements=devices)
+
+
+def _hidden_pin_net(
+    index: int, placed: PlacedDevice, pin: Pin, alias: dict[str, str], net_of_pin: dict[tuple[int, str], str]
+) -> str:
+    """The net of a pin without a position (rule 5).
+
+    1. The derived net to which a marker or label gives the name in the pin's `net` field.
+    2. Else, for the bulk B of an nmos or pmos: the derived net of the drawn source S of the same
+       device, if S has the same `net` field. A three-pin MOS symbol shows a bulk tied to the source.
+    3. Else a net of its own, named by the field. Another hidden pin of this field joins it only
+       when it also reaches this step.
+    """
+    if pin.net in alias:
+        return alias[pin.net]
+    if placed.kind in ("nmos", "pmos") and pin.name == "B":
+        source = next((other for other in placed.pins if other.name == "S"), None)
+        if source is not None and source.position is not None and source.net == pin.net:
+            return net_of_pin[(index, "S")]
+    return pin.net
 
 
 def _given_name(members: list[Member]) -> str | None:

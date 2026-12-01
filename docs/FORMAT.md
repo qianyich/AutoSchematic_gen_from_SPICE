@@ -228,11 +228,11 @@ These rules define which nets a drawing shows. The checker (T2) applies them.
 2. Connection points with equal coordinates are connected.
 3. Nothing else connects. Two wires that cross are not connected. A T connection is three wire ends at one point. A connection point on the inside of a wire is an error.
 4. A marker gives its net name to its point. A label gives its net name to every wire and every drawn pin that its anchor lies on. The anchor may lie anywhere on a wire, also on its inside. A label whose anchor lies on no wire and no drawn pin is an error. Points that carry the same net name are connected.
-5. A pin with `position` `null` is connected only through its `net` field.
+5. A pin with `position` `null` is connected only through its `net` field. It joins the net to which a marker or label gives that name. Else the hidden bulk of an `nmos` or `pmos` joins the source of its device when the source has the same `net` field, as a three-pin MOS symbol shows it. Else the pin is on a net of its own with that name.
 
 Rules 1 to 4 put every drawn device pin, marker, wire and label into one derived net. A label with an error belongs to no derived net.
 A cell is consistent when any two of these objects are in the same derived net exactly when their `net` fields are equal.
-The `net` fields never connect anything. A net drawn in one piece needs no marker and no label. A net drawn in several pieces needs a marker or a label on each piece.
+Apart from rule 5, the `net` fields never connect anything. A net drawn in one piece needs no marker and no label. A net drawn in several pieces needs a marker or a label on each piece.
 A file is consistent when every cell is.
 
 A file without errors is valid. A valid file need not be consistent: a placement without wires is valid and not consistent.

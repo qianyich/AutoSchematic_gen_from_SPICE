@@ -34,12 +34,12 @@ problems = compare_cells(extracted, cell)  # list[str], empty when both show the
 same = same_circuit(extracted, cell)       # True when problems is empty
 ```
 
-`extract_cell` builds a `Cell` from a drawing. It takes no connection and no name from the `net` fields of drawn pins and wires. It reads them only so that each name `netN` is new.
+`extract_cell` builds a `Cell` from a drawing. It takes no name from the `net` fields of drawn pins and wires, and these fields never connect two drawn pins. It reads the fields of drawn pins so that each name `netN` is new, and to tie a hidden bulk to its source (below).
 
 - Devices: the devices of the drawing, with their names, kinds and pin names. `model` and `params` are empty, because a schematic does not store them.
 - Nets of drawn pins: the derived nets of FORMAT 2.4, rules 1 to 4.
 - Net names: a derived net takes the name that its markers and labels give it. A derived net with several names takes the first of them in Python `sorted` order. Such a net is a short, and `check_schematic` reports it. A derived net without a name is called `netN`, with the smallest `N` such that `netN` is not a port and not the `net` field of any pin, marker, wire or label of the drawing.
-- A pin with `position` `null` joins the net named by its `net` field. If no derived net has that name, the pin starts a net with that name.
+- A pin with `position` `null` joins the net named by its `net` field: the derived net to which a marker or label gives that name. Else the hidden bulk of an `nmos` or `pmos` joins the net of the drawn source of its device, if the source has the same `net` field, as a three-pin MOS symbol shows it. Else the hidden pin starts a net with that name. Two hidden pins of one field share it only when both reach this last step.
 - Ports: the names in `ports`, in order.
 
 `compare_cells(a, b)` compares two cells as graphs. A drawing keeps the instance names of the netlist (FORMAT 2.3), so devices are matched by name.
@@ -207,7 +207,7 @@ The five scores:
 
 The paper releases no code and leaves some rules open. This module makes these choices:
 
-- Validity: the paper also asks that the drawing renders. That is not checked. The paper asks that the connectivity is kept. Here that means four things: valid, consistent, every pin drawn except those of HIDDEN_PINS (so a block or subckt shows all its pins), and no two nets that overlap or touch. `same_circuit` is not required: a hidden bulk pin on an unnamed net fails it by name, even when the drawing is right.
+- Validity: the paper also asks that the drawing renders. That is not checked. The paper asks that the connectivity is kept. Here that means four things: valid, consistent, every pin drawn except those of HIDDEN_PINS (so a block or subckt shows all its pins), and no two nets that overlap or touch. `same_circuit` is not required: it also fails some drawings whose wires are right. Two examples are a drawing that does not name a port, and a hidden pin on a net that the drawing does not name, unless it is a MOS bulk on the net of its source.
 - Two wires of different nets touch when two of their segments share a point and do not cross, for example where a corner of one lies on the other. The problem counts pairs of segments, so one point where two corners meet counts four pairs.
 - A device is related to a wire when one of its pins, drawn or hidden, is on the net of the wire.
 - Crossings and bends are counted by the rules of section 3, on S and on S\* alike.
