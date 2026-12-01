@@ -345,6 +345,10 @@ python scripts/evaluate_gnn_core40.py --schematics data/schematics/gnn/supervise
 ```
 
 ```bash
+python scripts/core40_levels.py --predictions data/runs/supervised_balanced_s1/pred_core40.json --out data/report/core40 --extra amschem=data/schematics/core40-amschem
+```
+
+```bash
 TORCH_PY=... DATA_PY=... bash scripts/run_gnn_experiments.sh 0
 ```
 
@@ -356,6 +360,7 @@ python scripts/summarize_gnn_runs.py
 - `train_gnn.py` has three commands: `supervised` (`--loss plain|balanced`, `--init` a pretrained encoder, `--freeze-encoder`), `pretrain` (contrastive, `--negatives generated|inbatch`) and `predict`.
 - `generate_core40.py` draws the 40 cases from predictions, or with `--mode grid` (no model) or `--mode oracle` (the reference labels). `--gate-rule` sets the gate side of mirrored pairs after placement.
 - `evaluate_gnn_core40.py` gives the AMSchem scores and the layout metrics of every case.
+- `core40_levels.py` draws the 40 cases from one prediction file twice. Level 1 is the plain GNN result (simple placer and simple router). Level 2 is the optimized result (T6 solver and T4 grid router). It scores both, writes `summary.md` and draws the reference, both levels and any `--extra` source side by side.
 - `run_gnn_experiments.sh SEED` runs every configuration of one seed; `summarize_gnn_runs.py` writes the tables of `docs/gnn_results.md`.
 - `render_schematic_svg.py` draws a schematic file as a simple SVG picture.
 
