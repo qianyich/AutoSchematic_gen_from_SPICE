@@ -30,7 +30,8 @@ from schemgen.simple_layout import PITCH, place_grid, place_symbol, realize
 
 METHODS = ("gnn", "grid", "layered")
 CHECKPOINT_SHA256 = "47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133"
-CONFIG_SHA256 = "ae3a6d98cdf36e1c9ed1ca9cee5e1fc99690ce09c8b0e7710ce3497e14f3d415"
+# configs/layout.json with LF line endings (.gitattributes). Re-frozen on 2026-12-01 for label_per_device 0 and supply_bulks 3.
+CONFIG_SHA256 = "adc543cf439447bb516ecc02a8e016a0a677c791c19ed1a65fb233d3b7846a02"
 BOOTSTRAP_SEED = 20261126
 METRICS = ("valid", "exact_connectivity", "identity_preserved", "s_rel", "s_orient",
            "s_rel_raw", "s_orient_raw", "h3_agreement", "v3_agreement",

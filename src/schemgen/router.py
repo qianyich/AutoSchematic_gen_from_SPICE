@@ -14,6 +14,7 @@ edge that does not fit) with a router that goes around devices.
 - Nets go in order of size (two-pin nets first). When pins stay unjoined, the router starts again
   with the failed nets first, up to `rounds` times, and keeps the best attempt.
 - Supply and ground nets get a marker at every pin, pointing away from the box edge of the pin.
+  With `supply_bulks`, a net that is the bulk of that many pmos counts as a supply too.
 - A port net gets a port marker at the end of a short stub, where there is room; every piece of a
   net that stays apart gets a label, so every drawing stays consistent.
 
@@ -56,6 +57,10 @@ class RouterOptions:
     label_per_device: float = 0.0  # the budget grows with the circuit: max(label_budget, this x devices)
     label_min_crossings: int = 2
     label_min_length: int = 40
+    # A net that is the bulk of this many pmos or more is drawn as a supply, with a marker at every
+    # pin, even when its name is not a supply name (an internal supply such as Core40 Bandgap-01 net30).
+    # 0 keeps the name rule alone. Only pmos count: an nmos bulk can sit on an output (Core40 SISO-03).
+    supply_bulks: int = 0
 
     @classmethod
     def from_config(cls, path: str | Path | None = None, **overrides) -> "RouterOptions":
@@ -342,12 +347,17 @@ def route(cell: Cell, devices: list[PlacedDevice], options: RouterOptions | None
     g = options.grid
     markers: list[Marker] = []
     by_net: dict[str, list[Point]] = {}
+    supplies = _bulk_supplies(cell, options.supply_bulks)
+
+    def supply(net: str) -> bool:
+        return is_supply(net) or net in supplies
+
     for device in devices:
         for pin in device.pins:
             if pin.position is None:
                 continue
-            if is_supply(pin.net) or is_ground(pin.net):
-                markers.append(pin_marker("supply" if is_supply(pin.net) else "ground", pin.net, tuple(pin.position), device))
+            if supply(pin.net) or is_ground(pin.net):
+                markers.append(pin_marker("supply" if supply(pin.net) else "ground", pin.net, tuple(pin.position), device))
             else:
                 by_net.setdefault(pin.net, [])
                 p = (pin.position[0] // g, pin.position[1] // g)
@@ -429,7 +439,31 @@ def route(cell: Cell, devices: list[PlacedDevice], options: RouterOptions | None
     for net in named:
         for pin in by_net[net]:
             labels.append(Label(net, (pin[0] * g, pin[1] * g), (pin[0] * g + 6, pin[1] * g - 6)))
+    # FORMAT 2.4 rule 5: a hidden pin joins the drawn part of its net only through a name, unless it
+    # is the bulk of a MOS whose drawn source is on the same net. Name such a net once.
+    names = {m.net for m in markers} | {label.net for label in labels}
+    for device in devices:
+        source = next((p for p in device.pins if p.name == "S" and p.position is not None), None)
+        for pin in device.pins:
+            if pin.position is not None or pin.net in names or pin.net not in by_net:
+                continue
+            if device.kind in ("nmos", "pmos") and pin.name == "B" and source is not None and source.net == pin.net:
+                continue
+            anchor = _piece_anchor(attempt, pin.net, pieces[pin.net][0]) if pin.net in pieces else by_net[pin.net][0]
+            labels.append(Label(pin.net, (anchor[0] * g, anchor[1] * g), (anchor[0] * g + 6, anchor[1] * g - 6)))
+            names.add(pin.net)
     return markers, attempt.wires(), labels
+
+
+def _bulk_supplies(cell: Cell, count: int) -> set[str]:
+    """The nets that are the bulk of `count` or more pmos and no ground by name (none when count is 0)."""
+    if count <= 0:
+        return set()
+    bulks: dict[str, int] = {}
+    for device in cell.devices:
+        if device.kind == "pmos" and "B" in device.pins:
+            bulks[device.pins["B"]] = bulks.get(device.pins["B"], 0) + 1
+    return {net for net, n in bulks.items() if n >= count and not is_ground(net)}
 
 
 def _piece_anchor(attempt: _Attempt, net: str, part: list[Point]) -> Point:

@@ -196,7 +196,7 @@ The output must keep FORMAT 2.4 (no connection point inside a wire; a T connecti
 2. One net at a time, as a rectilinear Steiner tree: start at one pin, then repeatedly run A* from the tree to the nearest unconnected pin. Cost: length + 30 per bend + 200 per crossing of another net; touching or overlapping another net is forbidden.
 3. Net order: two-pin nets first, then by bounding-box size. The nets of a mirrored pair are routed as mirror images about the pair's axis when the mirror image is free.
 4. Rip-up and reroute, up to 5 rounds, for the nets that failed, with history costs on congested cells (the idea of PathFinder).
-5. Fallbacks: a piece that still cannot be wired gets a label, as now, so every drawing stays consistent. A long bias net (wired length above 4 device pitches, or more than one crossing) is drawn with labels instead (the Analog Canvas drawing guide does this).
+5. Fallbacks: a piece that still cannot be wired gets a label, as now, so every drawing stays consistent. A long bias net (wired length above 4 device pitches, or more than one crossing) is drawn with labels instead (the Analog Canvas drawing guide does this). The shared config switches this second rule off, because the Core40 references wire every net (docs/ROUTER.md 3).
 6. Supply and ground: keep the markers. Optionally draw a VDD wire above the top row and a ground wire below the bottom row when 3 or more pins share them.
 7. Renderer: proper symbols (MOS with gate and arrow, BJT, resistor, capacitor, sources, ground and supply) in `scripts/render_schematic_svg.py` or a new `schemgen.render`. The report needs before-and-after figures: Level 1 and Level 2 (README, Levels).
 
@@ -262,7 +262,7 @@ Route it with the T4 router, as the Level 2 methods do, and add `--mode layered`
    - a prediction file has the fields and shapes of `docs/GNN.md` 6;
    - `schemgen.gnn` imports under Python 3.9.
 4. **Block devices.** Core40 has 12 block devices in 8 cases: op-amps with 2 to 6 pins, one `box` and one `resistor2_`. The training data has none, because the gallery draws op-amps as subckt calls. Either map `block` to the `subckt` kind in `circuit_graph`, or find gallery entries with op-amp symbols whose license allows use. Measure the orientation F1 on those 12 devices before and after.
-5. **Supply and ground names.** On Core40 the name rule of `gnn_data` (`SUPPLY_NAME`, `GROUND_NAME`) finds VDD, VCC, Vdd, vdd and VSS, GND, Vss, and correctly leaves the bias nets VNB1, VPB2 and VN. Keep these names in a test, and add a fallback for other datasets: a net with many source and bulk pins.
+5. **Supply and ground names.** On Core40 the name rule of `gnn_data` (`SUPPLY_NAME`, `GROUND_NAME`) finds VDD, VCC, Vdd, vdd and VSS, GND, Vss, and correctly leaves the bias nets VNB1, VPB2 and VN. Keep these names in a test, and add a fallback for other datasets: a net with many source and bulk pins. The T4 router has a first fallback: `supply_bulks` draws a net on the bulk of 3 or more pmos as a supply.
 6. **Close the open choices of METRICS 6**: orientation by pins or by fields, D/S swap, the direction of each metric, how `None` counts. Write them into METRICS.md (draft v5).
 
 **Done when** pytest passes, METRICS.md v5 records the decisions, and `evaluate.py` prints the symmetry metrics.

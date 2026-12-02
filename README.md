@@ -31,7 +31,7 @@ the router and renderer (T4), and the layered baseline (T3).
 | Placement GNN: model and training (T8) | `schemgen.gnn` | First version. Best mean macro-F1: 0.73 on validation, 0.60 on Core40 (docs/GNN_REPORT.md). |
 | Simplest placer and router | `schemgen.simple_layout` | Draws Level 1. All 40 Core40 drawings are valid. S_rel 0.52. |
 | Placement solver (T6) | `schemgen.solver` | First version. Draws Level 2 with the T4 router (docs/SOLVER.md). |
-| Router and renderer (T4) | `schemgen.router`, `schemgen.render` | First version (docs/ROUTER.md). |
+| Router and renderer (T4) | `schemgen.router`, `schemgen.render` | First version (docs/ROUTER.md). Level 2 on Core40: all 40 drawings are valid, and no net is joined only by a label. Five nets on the bulks of three or more pmos are drawn with supply markers instead of wires (docs/ROUTER.md 3). The renderer draws a hop where two wires cross. |
 | Layered baseline (T3) | `schemgen.layered_layout` | First version. Wired by the T4 router. |
 
 ## Documents

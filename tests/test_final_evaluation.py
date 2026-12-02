@@ -270,11 +270,16 @@ def test_release_fingerprint_verification(tmp_path, monkeypatch):
         cli.verify_release(tmp_path, release, tmp_path/"dataset", tmp_path/"config", tmp_path/"checkpoint")
 
 
-def test_t3_extra_label_is_visible_in_count(cases, options):
+@pytest.mark.parametrize("bulk, extra", [("s", 1), ("x", 0)])
+def test_t3_extra_label_is_visible_in_count(cases, options, bulk, extra):
     from schemgen.circuit import Cell, Device, Netlist
-    cell = Cell("dut", elements=[Device("M", "nmos", dict(D="x", G="g", S="s", B="x"))])
+    # B="s": the hidden bulk is on the net of its drawn source, so it follows the source (FORMAT 2.4 rule 5).
+    # The grid router adds no name for it. The T3 safeguard still adds one.
+    # B="x": the hidden bulk needs the name of its net. The grid router adds it, and T3 adds no second one.
+    cell = Cell("dut", elements=[Device("M", "nmos", dict(D="x", G="g", S="s", B=bulk))])
     n = Netlist({"dut":cell}, "dut")
     positions = {0:(0,0,0,False)}
     grid = ev.route(n, "synthetic", "grid", positions, options[1])
     layered = ev.route(n, "synthetic", "layered", positions, options[1])
-    assert len(layered.cells["dut"].labels) == len(grid.cells["dut"].labels)+1
+    assert len(layered.cells["dut"].labels) == len(grid.cells["dut"].labels)+extra
+    assert len(layered.cells["dut"].labels) == 1

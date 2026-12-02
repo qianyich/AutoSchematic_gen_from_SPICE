@@ -28,9 +28,10 @@ python scripts/evaluate_gnn_core40.py --schematics data/schematics/pipeline/supe
 | Nets | Each signal net grows as a Steiner tree: from one pin, A* joins the nearest unjoined pin to any point of the tree. Cost per step 1, per bend `bend_cost`, per crossing `cross_cost`. |
 | Rules | Two nets never share a point, except a crossing where both run straight through and neither ends, bends or branches. Points where a net branches become wire ends, so a T connection is three wire ends (FORMAT 2.4), and no wire passes through a device (AMSchem validity). |
 | Order and retries | Two-pin nets first, then by size. When pins stay unjoined, the router starts again with the failed nets first, up to `rounds` times, and keeps the best attempt. |
-| Supply and ground | A marker at every pin, pointing away from the box edge of the pin, so it never sits inside its own device (the simple router drew the VDD marker of the LDO-07 op-amp inside the op-amp). |
+| Supply and ground | A marker at every pin, pointing away from the box edge of the pin, so it never sits inside its own device (the simple router drew the VDD marker of the LDO-07 op-amp inside the op-amp). A net is a supply when its name is a supply name, or when it is the bulk of `supply_bulks` (3) pmos or more, as net30 of Core40 Bandgap-01. An nmos bulk does not count, because it can sit on an output (Core40 SISO-03). |
 | Ports | A port net gets a port marker at the end of a stub of length `stub`, on the side away from the middle of the circuit where there is room; otherwise a label. |
-| Labels | Every piece of a net that stays apart gets a label, so every drawing is consistent. In addition, nets with `label_min_crossings` crossings or `label_min_length` steps of wire are drawn as labels, worst first, while the drawing keeps at most `max(label_budget, label_per_device × devices)` labels and only when it lowers the crossings (TASKS 2, step 5). The budget grows with the circuit: large circuits get their long bias nets labelled, as in hand drawings, small circuits are fully wired. |
+| Labels | Every piece of a net that stays apart gets a label, so every drawing is consistent. In addition, nets with `label_min_crossings` crossings or `label_min_length` steps of wire are drawn as labels, worst first, while the drawing keeps at most `max(label_budget, label_per_device × devices)` labels and only when it lowers the crossings (TASKS 2, step 5). The budget grows with the circuit: large circuits get their long bias nets labelled, as in hand drawings, small circuits are fully wired. The shared config sets `label_per_device` to 0 (section 3). Labels then remain only for pieces that cannot be wired, for ports without room for a port marker, and for hidden pins (next row). |
+| Hidden pins | A hidden pin, such as the bulk of a three-pin MOS symbol, joins its net only by a name (FORMAT 2.4 rule 5). When no marker or label names that net, the router puts one label on the drawn part of the net. A bulk on the net of its own drawn source needs none, because it follows the source. |
 
 Not done yet: mirrored routing of mirrored pairs (TASKS 2, step 3) and supply rails above and below the rows (step 6).
 
@@ -50,9 +51,19 @@ Chosen on the validation cells (80, `scripts/tune_solver.py --router grid`, solv
 `keepout` 0 still keeps wires one grid step away from every symbol (the access points), but leaves three lanes instead of one between devices that the solver places 40 apart. A larger `bend_cost` (10, 20) lowered the bends only from 21 to 19 on Core40 seed 1 and raised the crossings, so it stays at 3.
 Wider solver spacing (`margin` 30) also helps the router, but cost 0.02 S_rel on validation, so the solver settings stay as in docs/SOLVER.md.
 
+Since 2026-12-01 the shared config sets `label_per_device` to 0 and `supply_bulks` to 3. A net that the router draws as labels shows as names without wires, and the Core40 references and the AMSchem outputs wire every net. `label_per_device` 0 follows these drawings. `supply_bulks` 3 does not. It follows the convention that a net on the bulks of several pmos is a supply. On Core40 it draws five nets with supply markers that the references and AMSchem wire: net30 of Bandgap-01, net1 of comparator_easy_01, and the ports P4 of Comparator-14, net1 of ldo_medium_02 and P1 of ldo_medium_04. These three ports get supply markers instead of port markers. Wired on the same placements, the five drawings have 21, 2, 6, 8 and 28 crossings instead of 12, 2, 4, 5 and 23. The settings are not chosen by a search over Core40 scores, and the validation table above predates them. Core40, seed 1, solver placements (`scripts/core40_levels.py`):
+
+| Router setting (Core40) | label joins | crossings | bends | s_cross | s_bend |
+|---|---|---|---|---|---|
+| `label_per_device` 0.6 (before) | 2.50 | 2.65 | 21.6 | 0.434 | 0.565 |
+| **`label_per_device` 0, `supply_bulks` 3** | **0** | 5.53 | 26.6 | **0.500** | 0.504 |
+| AMSchem outputs | 0 | 6.83 | 20.2 | 0.483 | 0.644 |
+
+Label joins are the net pieces per drawing that only a label joins. The crossings double and the bends rise by a quarter. s_cross still rises, because it scores the closeness to the crossings of the reference, not a low count. All 40 drawings stay valid.
+
 ## 4. Results on Core40
 
-Mean of the `supervised_balanced` seeds 0, 1 and 2 (oracle: one run). Labels are counted from the drawings.
+Mean of the `supervised_balanced` seeds 0, 1 and 2 (oracle: one run). Labels are counted from the drawings. These rows use the earlier `label_per_device` 0.6. Section 3 gives the pipeline with the current setting.
 
 | Placer + router | valid % | crossings | bends | labels | s_cross | s_bend | overlaps | wires through devices |
 |---|---|---|---|---|---|---|---|---|

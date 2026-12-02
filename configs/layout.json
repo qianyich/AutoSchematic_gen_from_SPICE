@@ -32,8 +32,9 @@
     "border": 100,
     "max_expansions": 60000,
     "label_budget": 0,
-    "label_per_device": 0.6,
+    "label_per_device": 0.0,
     "label_min_crossings": 1,
-    "label_min_length": 40
+    "label_min_length": 40,
+    "supply_bulks": 3
   }
 }
