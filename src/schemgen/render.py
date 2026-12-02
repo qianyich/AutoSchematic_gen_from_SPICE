@@ -20,7 +20,13 @@ Markers
     The marker points away from its pin towards the centre of its box.
 Wires and labels
     Wires are polylines. A dot marks every point where three or more wire ends, pins and markers of
-    one net meet (FORMAT 2.4: crossing wires never connect, so crossings get no dot).
+    one net meet (FORMAT 2.4: crossing wires never connect, so crossings get no dot). Where a
+    horizontal and a vertical segment of two wires cross inside both, the horizontal one jumps over
+    the other with a small arc (a hop), unless `hops` is off. A hop shrinks to keep clear of the
+    corner of the wire that it jumps over and of the dots, pins, port circles and other wires above
+    it, and is left out where it would be too small. A crossing on which a wire ends gets no hop
+    (FORMAT 2.4 rule 3), and a crossing with a diagonal segment stays plain. A hop changes the
+    picture only.
     Net labels are drawn in their own colour: a reader can tell a wired net from a net joined by name.
 
 Sizes: one unit is 1/40 of the median pin span of the devices, the height of a MOS in the simple
@@ -60,9 +66,16 @@ class RenderOptions:
     # place the labels of generated drawings beside their anchor where they cover the least;
     # "stored": always keep them; "free": always place them.
     label_placement: str = "auto"
+    hops: bool = True  # a small arc where a horizontal wire crosses a vertical wire
 
 
 CONVERTED_SOURCES = ("analog-canvas", "geometry-ir")
+HOP_RADIUS = 3.0  # units: half the width of a hop, shrunk when crossings, wire ends or dots are closer
+HOP_SMALLEST = 1.5  # units: a hop that would be smaller is left out, a plain crossing is clearer
+HOP_GAP = 0.5  # units: the least white between the ink of a hop and the ink of a dot, pin or other wire above it
+JUNCTION_DOT = 1.8  # units: radius of the dot where wires connect
+LABEL_DOT = 1.0  # units: radius of the dot at the anchor of a net label
+PORT_RADIUS = 2.4  # units: radius of the circle of a port marker
 
 
 # ---------------------------------------------------------------------------
@@ -499,7 +512,7 @@ def _marker(svg: _Svg, marker: Marker, ground_names: bool, taken: set[Point]) ->
             anchor, baseline = _anchor_away(d)
             svg.text(_add(m, d, 2.5 * unit), marker.net, 7 * unit, svg.options.ink, anchor, baseline)
     else:
-        r = 2.4 * unit
+        r = PORT_RADIUS * unit
         svg.circle(p, r, fill=svg.options.background, colour=svg.options.port_colour)
         anchor, baseline = _anchor_away(d)
         svg.text(_add(p, d, r + 2.5 * unit), marker.net, 8.5 * unit, svg.options.port_colour, anchor, baseline)
@@ -524,6 +537,155 @@ def _junctions(drawing: Drawing) -> list[Point]:
     for marker in drawing.markers:
         add(marker.net, marker.position)
     return [point for (net, point), count in arms.items() if count >= 3 and (net, point) in wire_ends]
+
+
+def _straight(a: Point, point: Point, b: Point) -> bool:
+    """`point` lies strictly between `a` and `b` on one horizontal or vertical line."""
+    if a[1] == point[1] == b[1]:
+        return (a[0] - point[0]) * (b[0] - point[0]) < 0
+    if a[0] == point[0] == b[0]:
+        return (a[1] - point[1]) * (b[1] - point[1]) < 0
+    return False
+
+
+def _on_segment(c: Point, p: Point, q: Point) -> bool:
+    """`c` lies on the segment from `p` to `q`, its ends included."""
+    cross = (q[0] - p[0]) * (c[1] - p[1]) - (q[1] - p[1]) * (c[0] - p[0])
+    return cross == 0 and min(p[0], q[0]) <= c[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= c[1] <= max(p[1], q[1])
+
+
+def _joined_wires(drawing: Drawing) -> list[list[Point]]:
+    """The wires as polylines, with wires of one net joined where one goes on from the other in a straight line.
+
+    Two wire ends join when they are the only wire ends at their point, have the same net, and their
+    wires go on through the point in one horizontal or vertical line. No drawn pin, marker or label
+    anchor may be there, and no wire may pass over it (FORMAT 2.4 rule 3 makes that an error, which
+    stays in view). The joined line leaves the point out. A converted reference stores each hop of
+    its author as a short wire of its own, so joining gives that crossing a hop of full size. Only
+    the picture uses the joined lines.
+    """
+    wires = [w for w in drawing.wires if len(w.points) >= 2]
+    lines = [[tuple(p) for p in w.points] for w in wires]
+    blocked = {tuple(p.position) for d in drawing.devices for p in d.pins if p.position is not None}
+    blocked |= {tuple(m.position) for m in drawing.markers} | {tuple(label.anchor) for label in drawing.labels}
+
+    def neighbour(i: int, side: int) -> Point:
+        return lines[i][1] if side == 0 else lines[i][-2]
+
+    ends: dict[Point, list[tuple[int, int]]] = {}
+    for i, points in enumerate(lines):
+        ends.setdefault(points[0], []).append((i, 0))
+        ends.setdefault(points[-1], []).append((i, -1))
+    joins = {}
+    for point, here in ends.items():
+        if len(here) == 2 and point not in blocked:
+            (i, si), (j, sj) = here
+            if i != j and wires[i].net == wires[j].net and _straight(neighbour(i, si), point, neighbour(j, sj)):
+                joins[point] = here
+    for points in lines:
+        for p, q in zip(points, points[1:]):
+            for point in [c for c in joins if c not in (points[0], points[-1]) and _on_segment(c, p, q)]:
+                del joins[point]
+    link: dict[tuple[int, int], tuple[int, int]] = {}
+    for (i, si), (j, sj) in joins.values():
+        link[(i, si)], link[(j, sj)] = (j, sj), (i, si)
+
+    used, out = [False] * len(lines), []
+    for k in range(len(lines)):
+        if used[k]:
+            continue
+        i, side, seen = k, 0, {k}  # walk to a free end of the chain of k
+        while (i, side) in link and link[(i, side)][0] not in seen:
+            j, sj = link[(i, side)]
+            seen.add(j)
+            i, side = j, -1 if sj == 0 else 0
+        if (i, side) in link:  # a closed loop of straight joins: keep its wires apart
+            used[k] = True
+            out.append(lines[k])
+            continue
+        chain: list[Point] = []
+        while True:
+            used[i] = True
+            points = lines[i] if side == 0 else lines[i][::-1]
+            chain = list(points) if not chain else chain[:-1] + points[1:]  # the join point is a straight one
+            nxt = link.get((i, -1 if side == 0 else 0))
+            if nxt is None or used[nxt[0]]:
+                break
+            i, side = nxt
+        out.append(chain)
+    return out
+
+
+def _distance_above(x: float, y: float, p: Point, q: Point) -> float:
+    """Distance from (x, y) to the part of the segment p-q that is not below the line through (x, y)."""
+    if p[1] > y and q[1] > y:
+        return math.inf
+    if p[1] > y or q[1] > y:  # cut the segment where it crosses the line
+        t = (y - p[1]) / (q[1] - p[1])
+        cut = (p[0] + t * (q[0] - p[0]), y)
+        p, q = (cut, q) if p[1] > y else (p, cut)
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    length = dx * dx + dy * dy
+    t = 0.0 if length == 0 else max(0.0, min(1.0, ((x - p[0]) * dx + (y - p[1]) * dy) / length))
+    return math.hypot(p[0] + t * dx - x, p[1] + t * dy - y)
+
+
+def _hops(lines: list[list[Point]], obstacles: list[tuple[float, float, float]], ends: frozenset = frozenset(),
+          half: float = 0.0, gap: float = 0.0) -> dict[tuple[int, int], dict[float, float]]:
+    """(line index, segment index) of a horizontal segment -> {x of a hop: largest radius there}.
+
+    A hop is where a horizontal and a vertical segment of two different lines cross at a point
+    inside both. A wire end on a segment, or in `ends` at the crossing, makes no hop: that is a
+    connection or an error (FORMAT 2.4 rule 3), and it stays in view. The arc rises above the
+    crossing (y grows downward). Its radius stays below 0.4 of the distance up to the end of the
+    crossed segment and below half the distance to each obstacle (x, y, ink radius). Its ink, `half`
+    wide on each side, also keeps `gap` clear of the ink of each obstacle above the line and of the
+    part above the line of every other segment.
+    """
+    segments = [(w, s, p, q) for w, points in enumerate(lines) for s, (p, q) in enumerate(zip(points, points[1:]))]
+    horizontal = [(w, s, min(p[0], q[0]), max(p[0], q[0]), p[1]) for w, s, p, q in segments if p[1] == q[1] and p[0] != q[0]]
+    vertical = [(w, min(p[1], q[1]), max(p[1], q[1]), p[0]) for w, s, p, q in segments if p[0] == q[0] and p[1] != q[1]]
+    keep = half + gap
+    hops: dict[tuple[int, int], dict[float, float]] = {}
+    for w, s, x0, x1, y in horizontal:
+        for v, y0, y1, x in vertical:
+            if v == w or not (x0 < x < x1 and y0 < y < y1) or (x, y) in ends:
+                continue
+            cap = 0.4 * (y - y0)
+            for ox, oy, ink in obstacles:
+                d = math.hypot(ox - x, oy - y)
+                cap = min(cap, 0.5 * d, d - ink - keep if oy <= y else cap)
+            for u, t, p, q in segments:
+                if (u, t) == (w, s) or (p[0] == q[0] == x and min(p[1], q[1]) < y < max(p[1], q[1])):
+                    continue  # the hopping segment, and the segments that it jumps over
+                cap = min(cap, _distance_above(x, y, p, q) - half - keep)
+            found = hops.setdefault((w, s), {})
+            found[x] = min(cap, found.get(x, cap))  # a vertical stored twice makes one hop
+    return hops
+
+
+def _wire_path(points: list[Point], hops: dict[int, dict[float, float]], radius: float, smallest: float) -> str | None:
+    """SVG path data of a line whose horizontal segments jump over the given crossings, or None without hops.
+
+    Each hop is a half circle above the line. Its radius is `radius`, its cap from `_hops`, and 0.4
+    of the distance to the next crossing or segment end, whichever is least. A hop smaller than
+    `smallest` is left out, so the crossing stays a plain crossing.
+    """
+    parts, drawn = [f"M{_n(points[0][0])},{_n(points[0][1])}"], False
+    for s, (p, q) in enumerate(zip(points, points[1:])):
+        step = 1 if q[0] > p[0] else -1
+        caps = hops.get(s, {})
+        xs = sorted(caps, key=lambda x: step * x)
+        stops = [p[0], *xs, q[0]]
+        for x in xs:
+            r = min(radius, caps[x], 0.4 * min(abs(x - other) for other in stops if other != x))
+            if r < smallest:
+                continue
+            drawn = True
+            parts.append(f"L{_n(x - step * r)},{_n(p[1])}")
+            parts.append(f"A{_n(r)},{_n(r)} 0 0,{1 if step > 0 else 0} {_n(x + step * r)},{_n(p[1])}")
+        parts.append(f"L{_n(q[0])},{_n(q[1])}")
+    return " ".join(parts) if drawn else None
 
 
 def _bounds(drawing: Drawing) -> tuple[float, float, float, float]:
@@ -593,8 +755,26 @@ def render_drawing(drawing: Drawing, options: RenderOptions | None = None, conve
     options = options or RenderOptions()
     unit = drawing_unit(drawing)
     svg = _Svg(unit, options)
-    for wire in drawing.wires:
-        svg.line([tuple(p) for p in wire.points])
+    if options.hops:
+        lines = _joined_wires(drawing)
+        half = svg.stroke / 2  # the ink radius of a pin, a wire end or a supply or ground marker point
+        obstacles = [(*p.position, half) for d in drawing.devices for p in d.pins if p.position is not None]
+        obstacles += [(*m.position, (PORT_RADIUS * unit if m.kind == "port" else 0) + half) for m in drawing.markers]
+        obstacles += [(*label.anchor, LABEL_DOT * unit + half) for label in drawing.labels]
+        obstacles += [(*point, JUNCTION_DOT * unit + half) for point in _junctions(drawing)]
+        ends = frozenset(tuple(p) for wire in drawing.wires for p in (wire.points[0], wire.points[-1]))
+        by_line: dict[int, dict[int, dict[float, float]]] = {}
+        for (w, s), caps in _hops(lines, obstacles, ends, half, HOP_GAP * unit).items():
+            by_line.setdefault(w, {})[s] = caps
+        for w, points in enumerate(lines):
+            d = _wire_path(points, by_line[w], HOP_RADIUS * unit, HOP_SMALLEST * unit) if w in by_line else None
+            if d is None:
+                svg.line(points)
+            else:
+                svg.path(d)
+    else:
+        for wire in drawing.wires:
+            svg.line([tuple(p) for p in wire.points])
     for device in drawing.devices:
         _device(svg, device)
     ground_nets = {m.net for m in drawing.markers if m.kind == "ground"}
@@ -602,13 +782,13 @@ def render_drawing(drawing: Drawing, options: RenderOptions | None = None, conve
     for marker in drawing.markers:
         _marker(svg, marker, len(ground_nets) > 1, taken.get(tuple(marker.position), set()))
     for point in _junctions(drawing):
-        svg.circle(point, 1.8 * unit, fill=options.ink)
+        svg.circle(point, JUNCTION_DOT * unit, fill=options.ink)
     free = options.label_placement == "free" or (options.label_placement == "auto" and not converted)
     placed: list[tuple[float, float, float, float]] = []
     font = 8 * unit
     for label in drawing.labels:
         anchor = tuple(label.anchor)
-        svg.circle(anchor, 1.0 * unit, fill=options.label_colour, colour=options.label_colour)
+        svg.circle(anchor, LABEL_DOT * unit, fill=options.label_colour, colour=options.label_colour)
         if free or label.position is None:
             box = _free_spot(drawing, anchor, label.net, font, unit, placed)
             placed.append(box)

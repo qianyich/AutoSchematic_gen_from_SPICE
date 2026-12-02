@@ -98,8 +98,10 @@ def main() -> int:
                         help="write a fixed pixel size into each SVG (default: the picture fills its window)")
     parser.add_argument("--title", help="title above the picture")
     parser.add_argument("--no-names", action="store_true", help="leave out device names")
+    parser.add_argument("--no-hops", action="store_true", help="draw crossing wires as plain crossings, without hops")
     args = parser.parse_args()
-    options = RenderOptions(width=args.width, fixed_size=args.fixed_size, title=args.title, device_names=not args.no_names)
+    options = RenderOptions(width=args.width, fixed_size=args.fixed_size, title=args.title, device_names=not args.no_names,
+                            hops=not args.no_hops)
 
     if args.compare:
         _compare(args.compare, args.out, options)
