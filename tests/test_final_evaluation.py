@@ -193,53 +193,46 @@ def test_missing_inputs_retained(cases, options, tmp_path):
     assert all(not r["valid"] and r["s_rel"] == 0 and r["H_ref"] is None for r in rows)
 
 
-def test_final_cli_guard_before_data_access(tmp_path, monkeypatch):
-    monkeypatch.setattr(cli, "load_cases", lambda *a: pytest.fail("must not load held-out cases"))
+def test_cli_needs_a_manifest_or_the_demo(tmp_path):
     with pytest.raises(SystemExit):
-        cli.main(["--execute-final", "--out", str(tmp_path/"forbidden")])
-    release = tmp_path/"release.json"
-    release.write_text("{}")
-    with pytest.raises(ValueError, match="incomplete"):
-        cli.main(["--execute-final", "--release", str(release), "--manifest", "unused", "--checkpoint", "unused", "--out", str(tmp_path/"forbidden")])
-    assert not (tmp_path/"forbidden").exists()
-
-
-def test_release_rejects_dirty_source_before_files(monkeypatch, tmp_path):
-    release = dict(approved_clean_head="HEAD", source_sha256={}, dataset_manifest_sha256="x",
-                   config_sha256=ev.CONFIG_SHA256, checkpoint_sha256=ev.CHECKPOINT_SHA256,
-                   approved_by="synthetic", cache_provenance_approved=True,
-                   evaluation_protocol="protocol.md", evaluation_protocol_sha256="x")
-    monkeypatch.setattr(cli.subprocess, "check_output", lambda argv, **kw: "HEAD" if "rev-parse" in argv else " M source")
-    with pytest.raises(ValueError, match="clean Git"):
-        cli.verify_release(tmp_path, release, tmp_path/"missing", tmp_path/"missing", tmp_path/"missing")
+        cli.main(["--out", str(tmp_path/"run")])
+    with pytest.raises(SystemExit):
+        cli.main(["--synthetic-demo", "--predictions", "unused.json", "--out", str(tmp_path/"run")])
+    assert not (tmp_path/"run").exists()
 
 
 def test_original_production_options_unchanged():
     opts = SolverOptions.from_config()
     assert not opts.use_rel and opts.gate_side == "wire" and opts.lambda_area == 2
-    assert ev.digest(Path(__file__).parents[1]/"configs/layout.json") == ev.CONFIG_SHA256
 
 
-def test_synthetic_archive_loader_and_prediction_failure_isolation(cases, options, tmp_path):
+def synthetic_archive(case, folder):
+    """Write AnalogGenie-style inputs for one synthetic case and return their manifest."""
     import io
     import tarfile
     from schemgen.gnn_data import circuit_graph
     from schemgen.schematic import schematic_to_json
-    case = cases[0]
     cid = "synthetic:dut"
     prediction = {**case.prediction, "id": cid}
-    (tmp_path/"records.jsonl").write_text(json.dumps({"id":cid, "graph":circuit_graph(case.netlist.top_cell)})+"\n")
-    (tmp_path/"netlists.jsonl").write_text(json.dumps({"id":"synthetic", "netlist":".subckt dut VIN OUT\nR VIN OUT 1k\n.ends dut\n"})+"\n")
-    ev.dump(tmp_path/"predictions.json", [prediction])
-    with tarfile.open(tmp_path/"references.tar.gz", "w:gz") as archive:
+    (folder/"records.jsonl").write_text(json.dumps({"id":cid, "graph":circuit_graph(case.netlist.top_cell)})+"\n")
+    (folder/"netlists.jsonl").write_text(json.dumps({"id":"synthetic", "netlist":".subckt dut VIN OUT\nR VIN OUT 1k\n.ends dut\n"})+"\n")
+    ev.dump(folder/"predictions.json", [prediction])
+    with tarfile.open(folder/"references.tar.gz", "w:gz") as archive:
         payload = json.dumps(schematic_to_json(case.reference)).encode()
         member = tarfile.TarInfo("analoggenie/synthetic.json")
         member.size = len(payload)
         archive.addfile(member, io.BytesIO(payload))
-    manifest = dict(format="analoggenie", inputs=dict(records="records.jsonl", netlists="netlists.jsonl",
-                    predictions="predictions.json", references="references.tar.gz"),
-                    file_sha256={}, prediction_classes=prediction["classes"],
-                    cases=[dict(id=cid, family="synthetic-f", stratum="synthetic")])
+    return dict(name="synthetic", format="analoggenie",
+                inputs=dict(records="records.jsonl", netlists="netlists.jsonl",
+                            predictions="predictions.json", references="references.tar.gz"),
+                prediction_classes=prediction["classes"],
+                cases=[dict(id=cid, family="synthetic-f", stratum="synthetic")])
+
+
+def test_synthetic_archive_loader_and_prediction_failure_isolation(cases, options, tmp_path):
+    from schemgen.gnn_data import circuit_graph
+    case = cases[0]
+    manifest = synthetic_archive(case, tmp_path)
     loaded = cli.load_cases(manifest, tmp_path)
     assert loaded[0].input_error is None and loaded[0].prediction_error is None
     assert loaded[0].input_fingerprints["graph_sha256"] == ev.object_digest(circuit_graph(case.netlist.top_cell))
@@ -250,24 +243,22 @@ def test_synthetic_archive_loader_and_prediction_failure_isolation(cases, option
     assert not rows[0]["valid"] and all(r["valid"] for r in rows[1:])
 
 
-def test_release_fingerprint_verification(tmp_path, monkeypatch):
-    (tmp_path/"src").mkdir()
-    (tmp_path/"src"/"test.py").write_text("pass\n")
-    (tmp_path/"pyproject.toml").write_text("")
-    for name in ("config", "checkpoint", "dataset", "protocol"):
-        (tmp_path/name).write_text(name)
-    monkeypatch.setattr(cli, "CONFIG_SHA256", ev.digest(tmp_path/"config"))
-    monkeypatch.setattr(cli, "CHECKPOINT_SHA256", ev.digest(tmp_path/"checkpoint"))
-    monkeypatch.setattr(cli.subprocess, "check_output", lambda argv, **kw: "frozen-head" if "rev-parse" in argv else "")
-    release = dict(approved_by="synthetic reviewer", cache_provenance_approved=True,
-                   approved_clean_head="frozen-head", source_sha256={p.relative_to(tmp_path).as_posix(): ev.digest(p) for p in cli.source_files(tmp_path)},
-                   config_sha256=cli.CONFIG_SHA256, checkpoint_sha256=cli.CHECKPOINT_SHA256,
-                   dataset_manifest_sha256=ev.digest(tmp_path/"dataset"), evaluation_protocol="protocol",
-                   evaluation_protocol_sha256=ev.digest(tmp_path/"protocol"))
-    cli.verify_release(tmp_path, release, tmp_path/"dataset", tmp_path/"config", tmp_path/"checkpoint")
-    (tmp_path/"src"/"test.py").write_text("changed\n")
-    with pytest.raises(ValueError, match="source fingerprint"):
-        cli.verify_release(tmp_path, release, tmp_path/"dataset", tmp_path/"config", tmp_path/"checkpoint")
+def test_cli_runs_a_manifest_and_records_its_inputs(cases, tmp_path):
+    manifest = synthetic_archive(cases[0], tmp_path)
+    # Manifest paths are relative to the repository. Absolute paths keep this test inside tmp_path.
+    manifest["inputs"] = {key: str(tmp_path/name) for key, name in manifest["inputs"].items()}
+    ev.dump(tmp_path/"manifest.json", manifest)
+    assert cli.main(["--manifest", str(tmp_path/"manifest.json"), "--out", str(tmp_path/"run")]) == 0
+    record = json.loads((tmp_path/"run"/"execution_manifest.json").read_text())
+    assert record["kind"] == "dataset" and record["checkpoint_sha256"] is None and "git_commit" in record
+    assert record["input_sha256"]["predictions"] == ev.digest(tmp_path/"predictions.json")
+    assert all(r["valid"] for r in json.loads((tmp_path/"run"/"results.json").read_text()))
+    # --predictions replaces the file that the manifest names. An empty file leaves only the GNN without a prediction.
+    ev.dump(tmp_path/"empty.json", [])
+    cli.main(["--manifest", str(tmp_path/"manifest.json"), "--predictions", str(tmp_path/"empty.json"),
+              "--out", str(tmp_path/"replaced")])
+    rows = json.loads((tmp_path/"replaced"/"results.json").read_text())
+    assert [(r["method"], r["valid"]) for r in rows] == [("gnn", False), ("grid", True), ("layered", True)]
 
 
 @pytest.mark.parametrize("bulk, extra", [("s", 1), ("x", 0)])

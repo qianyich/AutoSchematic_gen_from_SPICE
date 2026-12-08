@@ -197,6 +197,16 @@ python scripts/core40_levels.py --predictions data/runs/supervised_balanced_s1/p
 - `render_svg.py` draws each schematic file as an SVG picture. `--compare NAME=FOLDER ...` draws several sources side by side.
 - `core40_levels.py` draws the 40 cases with the pipeline (folder `level2`) and with the simple placer and router (folder `level1`). It scores both and every `--extra` source, and writes `summary.md` and a page with all drawings side by side.
 
+`final_evaluate.py` compares the pipeline with the grid and layered layouts on the same 40 cases. It also gives paired differences with bootstrap intervals over circuit families.
+
+```bash
+python scripts/final_evaluate.py --manifest runs/final_evaluator_preparation/dataset_manifests/core40.json --out data/report/final_core40
+```
+
+- The manifest lists the cases and names the records and predictions that the steps above write. `--records` and `--predictions` replace these files.
+- The output folder must not exist yet. It gets a folder of drawings for each case, CSV tables and `REPORT.md`.
+- `execution_manifest.json` records the Git commit and the SHA-256 of the config and of every input.
+
 ## Train the GNN
 
 ```bash
@@ -377,7 +387,7 @@ for case in list_cases("data/amschem/core40"):
 | `evaluate_core40.py` | scores drawings against the Core40 references |
 | `evaluate_gnn_core40.py` | scores Core40 drawings and adds the layout metrics, symmetry and signal flow |
 | `audit_h3v3_predictions.py`, `diagnose_layout_bottlenecks.py` | the diagnostics behind two reports in `runs/` |
-| `final_evaluate.py` | the evaluator of the frozen protocol in `runs/final_evaluator_preparation/`. Without a release approval it runs only `--synthetic-demo`. |
+| `final_evaluate.py` | compares the pipeline with the grid and layered layouts on the cases of a manifest in `runs/final_evaluator_preparation/dataset_manifests/` and adds paired statistics |
 
 ## Documents
 
@@ -395,7 +405,7 @@ src/schemgen/   the package. schemgen.gnn is the PyTorch part.
 scripts/        download, conversion, training, drawing and scoring
 configs/        layout.json: the settings of the solver and the router
 docs/           formats, metrics, GNN, solver and router, with results and figures
-runs/           reports of the experiments on the pipeline, and the frozen evaluation protocol
+runs/           reports of the experiments on the pipeline, and the case lists of final_evaluate.py
 tests/          pytest tests
 constraints/    the package versions of the tested environment
 data/           downloaded and generated data, not in the repository

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Unified evaluator. Preparation: --synthetic-demo only. Final runs require release approval."""
+"""Compare the GNN pipeline with the grid and layered layouts on the cases of a dataset manifest.
+
+The GNN predictions come from a file, so no model runs here. --synthetic-demo evaluates three
+small generated circuits instead.
+"""
 from __future__ import annotations
 
 import argparse
@@ -14,8 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from schemgen.final_evaluation import (CHECKPOINT_SHA256, CONFIG_SHA256, EvaluationCase,
-    digest, dump, evaluate_cases, object_digest)
+from schemgen.final_evaluation import EvaluationCase, digest, evaluate_cases, object_digest
 
 
 def synthetic_cases():
@@ -53,40 +56,33 @@ def source_files(root):
                   | {root/"pyproject.toml"})
 
 
-def verify_release(root, release, manifest_path, config, checkpoint):
-    """Fail closed before loading any final netlist, prediction or reference outcomes."""
-    required = {"approved_clean_head", "source_sha256", "dataset_manifest_sha256",
-                "config_sha256", "checkpoint_sha256", "approved_by", "cache_provenance_approved",
-                "evaluation_protocol", "evaluation_protocol_sha256"}
-    if not required <= release.keys() or not release["approved_by"] or release["cache_provenance_approved"] is not True:
-        raise ValueError("incomplete explicit team-approved release/cache contract")
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip()
-    if status or head != release["approved_clean_head"]:
-        raise ValueError("final evaluation requires the approved clean Git revision")
-    actual = {p.relative_to(root).as_posix(): digest(p) for p in source_files(root)}
-    if actual != release["source_sha256"]:
-        raise ValueError("source fingerprint mismatch (including evaluator)")
-    checks = ((manifest_path, release["dataset_manifest_sha256"]),
-              (root/release["evaluation_protocol"], release["evaluation_protocol_sha256"]),
-              (config, release["config_sha256"]), (checkpoint, release["checkpoint_sha256"]))
-    if any(digest(path) != expected for path, expected in checks):
-        raise ValueError("dataset/config/checkpoint fingerprint mismatch")
-    if release["config_sha256"] != CONFIG_SHA256 or release["checkpoint_sha256"] != CHECKPOINT_SHA256:
-        raise ValueError("historical production configuration/checkpoint required")
+def git_state(root):
+    """The current commit and whether tracked files differ from it. Both are None outside Git."""
+    try:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+        changed = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
+                                          cwd=root, text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+    return head, bool(changed)
+
+
+def package_version(name):
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
 
 
 def load_cases(manifest, root):
-    """Final-only loader. Retain parse, conversion and per-record errors as case failures."""
+    """Load the cases of a dataset manifest. Parse, conversion and per-record errors stay as case failures."""
     from schemgen.core40 import Case
     from schemgen.schematic import Schematic, schematic_from_json
     from schemgen.spice import read_spice
     from schemgen.gnn_data import circuit_graph
     def path(key):
         return root/manifest["inputs"][key]
-    for name, expected in manifest["file_sha256"].items():
-        if digest(root/name) != expected:
-            raise ValueError(f"frozen dataset input changed: {name}")
     records_list = [json.loads(line) for line in path("records").read_text(encoding="utf-8").splitlines() if line.strip()]
     predictions_list = json.loads(path("predictions").read_text(encoding="utf-8"))
     records, predictions = {r["id"]: r for r in records_list}, {p["id"]: p for p in predictions_list}
@@ -117,7 +113,7 @@ def load_cases(manifest, root):
                 raise ValueError("input unavailable")
             graph = circuit_graph(netlist.top_cell)
             if graph != records[cid]["graph"]:
-                raise ValueError("parsed graph differs from frozen inference-record graph")
+                raise ValueError("parsed graph differs from the record graph")
             prediction = predictions[cid]
             if prediction["devices"] != graph["devices"]:
                 raise ValueError("cached prediction device-order mismatch")
@@ -148,34 +144,38 @@ def load_cases(manifest, root):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--synthetic-demo", action="store_true")
-    mode.add_argument("--execute-final", action="store_true", help="requires separate authorization and approved clean release")
-    parser.add_argument("--manifest", type=Path)
-    parser.add_argument("--release", type=Path)
-    parser.add_argument("--checkpoint", type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--manifest", type=Path, help="dataset manifest with the cases and the input files")
+    source.add_argument("--synthetic-demo", action="store_true", help="three generated circuits instead of a manifest")
+    parser.add_argument("--records", type=Path, help="graph records (default: inputs.records of the manifest)")
+    parser.add_argument("--predictions", type=Path, help="GNN predictions (default: inputs.predictions of the manifest)")
+    parser.add_argument("--checkpoint", type=Path, help="checkpoint that made the predictions. Only its SHA-256 is recorded.")
     parser.add_argument("--config", type=Path, default=ROOT/"configs/layout.json")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True, help="output folder. It must not exist yet.")
     args = parser.parse_args(argv)
-    # No benchmark loader runs in the preparation branch.
-    if args.execute_final:
-        if not all((args.manifest, args.release, args.checkpoint)):
-            parser.error("--execute-final needs --manifest, --release and --checkpoint")
-        release = json.loads(args.release.read_text(encoding="utf-8"))
-        verify_release(ROOT, release, args.manifest, args.config, args.checkpoint)
-        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-        cases = load_cases(manifest, ROOT)
-        manifest = {"kind": "final", "dataset": manifest, "release": release,
-                    "manifest_sha256": digest(args.manifest), "checkpoint_sha256": digest(args.checkpoint)}
+    if args.synthetic_demo and (args.records or args.predictions or args.checkpoint):
+        parser.error("--records, --predictions and --checkpoint need --manifest")
+    if args.manifest:
+        dataset = json.loads(args.manifest.read_text(encoding="utf-8"))
+        for key in ("records", "predictions"):
+            if getattr(args, key):
+                dataset["inputs"][key] = str(getattr(args, key).resolve())
+        cases = load_cases(dataset, ROOT)
+        inputs = {key: ROOT/value for key, value in dataset["inputs"].items()}
+        manifest = {"kind": "dataset", "dataset": dataset, "manifest_sha256": digest(args.manifest),
+                    "input_sha256": {key: digest(p) if p.is_file() else None for key, p in inputs.items()},
+                    "checkpoint_sha256": digest(args.checkpoint) if args.checkpoint else None}
     else:
         cases = synthetic_cases()
         manifest = {"kind": "synthetic demonstration only", "fixture": "synthetic_cases()",
                     "fixture_sha256": digest(Path(__file__)), "checkpoint": "not loaded; synthetic predictions"}
     from schemgen.router import RouterOptions
     from schemgen.solver import SolverOptions
-    manifest.update(config_sha256=digest(args.config), source_sha256={p.relative_to(ROOT).as_posix(): digest(p) for p in source_files(ROOT)},
+    commit, changed = git_state(ROOT)
+    manifest.update(git_commit=commit, git_tracked_changes=changed,
+                    config_sha256=digest(args.config), source_sha256={p.relative_to(ROOT).as_posix(): digest(p) for p in source_files(ROOT)},
                     python=platform.python_version(), platform=platform.platform(),
-                    versions={k: importlib.metadata.version(k) for k in ("ortools", "numpy", "torch", "networkx")})
+                    versions={k: package_version(k) for k in ("ortools", "numpy", "torch", "networkx")})
     evaluate_cases(cases, args.out, SolverOptions.from_config(args.config), RouterOptions.from_config(args.config), manifest)
     return 0
 

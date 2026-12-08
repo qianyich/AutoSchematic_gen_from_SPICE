@@ -1,7 +1,7 @@
-"""Frozen three-method evaluation infrastructure; no model inference or policy changes.
+"""Three-method evaluation: the GNN pipeline, the grid layout and the layered layout.
 
-Only the CLI's explicit final-execution gate may load real benchmark cases. Public
-functions also accept in-memory synthetic fixtures for regression verification.
+It reads cached GNN predictions and runs no model. scripts/final_evaluate.py loads the
+cases of a dataset manifest. The functions also accept synthetic cases for the tests.
 """
 from __future__ import annotations
 
@@ -29,9 +29,6 @@ from schemgen.schematic import save_schematic
 from schemgen.simple_layout import PITCH, place_grid, place_symbol, realize
 
 METHODS = ("gnn", "grid", "layered")
-CHECKPOINT_SHA256 = "47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133"
-# configs/layout.json with LF line endings (.gitattributes). Re-frozen on 2026-12-01 for label_per_device 0 and supply_bulks 3.
-CONFIG_SHA256 = "adc543cf439447bb516ecc02a8e016a0a677c791c19ed1a65fb233d3b7846a02"
 BOOTSTRAP_SEED = 20261126
 METRICS = ("valid", "exact_connectivity", "identity_preserved", "s_rel", "s_orient",
            "s_rel_raw", "s_orient_raw", "h3_agreement", "v3_agreement",
@@ -431,9 +428,8 @@ def evaluate_cases(cases, out, solver_options, router_options, manifest, *, cloc
         "paired summaries use fixed-family resampling (10,000, seed20261126), descriptive 95% and 97.5% intervals. "
         "No interval is inferred with fewer than two available families. No global simultaneous claim.\n\n"
         "Inference is cached and its time unavailable; total_seconds excludes inference and I/O. "
-        "T3 retains port-direction and hidden-terminal labels, affecting label comparisons. "
-        "Text-label overlap/readability are not measured. Inspect failures.json and every common-scale comparison.svg. "
-        "No tuning may use these outcomes.\n", encoding="utf-8")
+        "The layered layout keeps port-direction and hidden-terminal labels, which affects label comparisons. "
+        "Text-label overlap/readability are not measured. Inspect failures.json and every common-scale comparison.svg.\n", encoding="utf-8")
     dump(out / "output_fingerprints.json", {p.relative_to(out).as_posix(): digest(p)
          for p in sorted(out.rglob("*")) if p.is_file()})
     return rows

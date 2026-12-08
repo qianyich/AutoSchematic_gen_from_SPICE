@@ -1,4 +1,4 @@
-# The final evaluator freezes the SHA-256 of these bytes (CONFIG_SHA256).
-# Git must check them out exactly as committed, so it must not convert their line endings.
+# The evaluator records the SHA-256 of these bytes. Git must not convert their line endings,
+# so the hash is the same on every platform.
 configs/layout.json -text
 src/schemgen/_data/layout.json -text

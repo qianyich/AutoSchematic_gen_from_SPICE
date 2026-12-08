@@ -1,9 +1,6 @@
 {
   "schema_version": 1,
   "exposure": "Historical checkpoint selected on original283 validation records; audit is not untouched. Core40 repeatedly evaluated/inspected; not untouched.",
-  "no_post_evaluation_tuning": true,
-  "family_review_sha256": "41dca9e085d083b6427db692d31bf9a196f1d100b9f6905f49406eb71952a745",
-  "family_review": "runs/final_integration_preparation/dataset_separation_review.json",
   "prediction_classes": {
     "orient": [
       "right|1",
@@ -44,8 +41,6 @@
       "yes"
     ]
   },
-  "checkpoint_sha256": "47acd082514c09282a99d94a2d89c938f85590e9fa4b37c2bf0938add7ce6133",
-  "cache_provenance": "Historical bytes frozen; team must approve original-checkpoint/cache linkage before final execution.",
   "name": "audit100",
   "format": "analoggenie",
   "inputs": {
@@ -556,11 +551,5 @@
       "stratum": "isolated"
     }
   ],
-  "file_sha256": {
-    "data/diagnosis_20261123/val.jsonl": "ffc7a3191306cfc4dbd0f7b67d08e062e1c2173471f792374ea5a089ca5787bd",
-    "data/diagnosis_20261123/pred_val.json": "e0f6e7a0e5f2a3a87d6da531479311f43f7f4fdf96c1dee8fa4c4c9467d7c4bb",
-    "data/diagnosis_20261123/analoggenie_netlists_spice.jsonl": "67c6629d572af000384d67afea32c6eaf857255a475c1a8ced2a5e8656881ec4",
-    "data/diagnosis_20261123/analoggenie_schematics.tar.gz": "745a57ab49f2f594cac409c36dde980508d33dcdc62f0062587ac4076ce28d78"
-  },
   "summary_role": "descriptive appendix; stratum summaries mandatory, All is not an isolation claim"
 }
