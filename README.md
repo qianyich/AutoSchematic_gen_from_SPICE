@@ -48,6 +48,7 @@ Our drawings come from the checkpoint `supervised_balanced_s1` and the settings 
 | Metric | Better | Ours | AMSchem |
 |---|---|---|---|
 | Valid drawings | higher | 40 / 40 | 40 / 40 |
+| Drawings that show the same circuit as the netlist | higher | 40 / 40 | 40 / 40 |
 | S_cross | higher | 0.500 | 0.483 |
 | S_bend | higher | 0.504 | 0.644 |
 | S_rel | higher | 0.576 | 0.752 |
@@ -60,6 +61,7 @@ Our drawings come from the checkpoint `supervised_balanced_s1` and the settings 
 | Area per device, in squared device heights | lower | 7.5 | 13.0 |
 
 - S_cross and S_bend compare the numbers of crossings and bends with those of the reference. S_rel compares the relation of each device pair, and S_orient the orientation of each device. An invalid drawing scores 0.
+- The same-circuit row reads the netlist back from the wires, labels and markers of each drawing and compares it with the input netlist ([METRICS](docs/METRICS.md) 2). 33 of the 40 references pass this check. `final_evaluate.py` reports it as `exact_connectivity`. `core40_levels.py` does not report it.
 - Our drawings agree less with the references than the AMSchem outputs: S_rel, S_orient and S_bend are lower.
 - Compared with AMSchem, our drawings have fewer crossings, better symmetry and a smaller area.
 - The symmetry rows use the 31 cases whose reference has a mirrored pair.
