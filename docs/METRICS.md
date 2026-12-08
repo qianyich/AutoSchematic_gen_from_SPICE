@@ -1,9 +1,9 @@
-# Checker and metrics (T2)
+# Checker and metrics
 
 This file defines what the connectivity checker tests and how each layout metric is computed.
 All inputs are the objects of `docs/FORMAT.md`: a `Drawing` (one cell of a schematic file) and a `Cell` (the same cell of the netlist).
 
-Status: draft v4. Section 6 lists the choices that the team still has to make. Section 7 scores a drawing against a reference drawing, as the AMSchem paper does.
+Section 6 lists the choices that stay open. Section 7 scores a drawing against a reference drawing, as the AMSchem paper does.
 
 ## 1. Connectivity check
 
@@ -97,7 +97,7 @@ Notes:
 offsets = symmetry_offsets(drawing, pairs, reference="position")   # one value per pair
 ```
 
-`pairs` is a list of `(device name, device name)`. The metric does not find the pairs. They come from the netlist (T3, T5).
+`pairs` is a list of `(device name, device name)`. The metric does not find the pairs. They come from the caller. `scripts/evaluate_gnn_core40.py` takes the mirrored pairs of the reference drawing.
 
 The reference point of a device is its `position`, or the centre of its `box` when `reference` is `"box-center"`.
 For a pair `(a, b)` with reference points `(xa, ya)` and `(xb, yb)`:
@@ -160,12 +160,11 @@ The script does not take pairs yet.
 All compared outputs are schematic files of FORMAT section 2.
 Every method runs on the same circuits. Results are compared circuit by circuit.
 
-1. Level 2 against Level 1, from the same predictions. Level 1 is the plain GNN result (the simple placer and router). Level 2 is the optimized result (the T6 solver and the T4 router). This is the main comparison.
-2. Within Level 2, the T5 rules against the GNN as the constraint source, and both together.
-3. Our output against the human drawings of the Analog Canvas gallery, converted by `schemgen.analog_canvas`. This uses held-out AnalogGenie circuits.
-4. Our output against the 40 references of the AMSchem Core40 benchmark, with the scores of section 7.
+1. The pipeline against the simple placer and router of `schemgen.simple_layout`, from the same predictions. The pipeline places with the CP-SAT solver and wires with the grid router.
+2. Our output against the human drawings of the Analog Canvas gallery, converted by `schemgen.analog_canvas`. This uses held-out AnalogGenie circuits.
+3. Our output against the 40 references of the AMSchem Core40 benchmark, with the scores of section 7. This is the main comparison.
 
-The T3 layered layout is a baseline without learning. It is a row of the final comparison (TASKS 7). External tools such as netlist2image and netlistsvg are not compared for now.
+The grid layout and the layered layout (`schemgen.layered_layout`) are baselines without learning. External tools such as netlist2image and netlistsvg are not compared.
 
 ## 6. Open choices
 

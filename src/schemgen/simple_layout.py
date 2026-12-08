@@ -1,6 +1,7 @@
 """The simplest placer and router: from GNN predictions to a schematic (docs/GNN.md 7).
 
-This is a first version for T7 and T8, not the solver of T6 or the router of T4.
+It was the first placer and router of the project. The pipeline places with schemgen.solver and
+routes with schemgen.router, but it still uses the symbols of this module (place_symbol).
 
 Placer
     Columns come from the horizontal head and rows from the vertical head. Each device gets

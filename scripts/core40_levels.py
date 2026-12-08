@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draw Core40 at Level 1 and at Level 2 from one GNN prediction file, score both, and draw the figures.
+"""Draw Core40 twice from one GNN prediction file, score both, and draw the figures.
 
-Level 1 is the plain GNN result: the predictions are placed by the simple placer and wired by the
-simple router of `schemgen.simple_layout`. Level 2 is the optimized result: the same predictions
-are placed by the T6 CP-SAT solver and wired by the T4 grid router, with the settings of --config.
-Both levels use the same symbols, so a change of a symbol (such as the op-amp fix) shows in both.
+`level2` is the pipeline: the predictions are placed by the CP-SAT solver and wired by the grid
+router, with the settings of --config. `level1` is the simple layout: the same predictions are
+placed by the simple placer and wired by the simple router of `schemgen.simple_layout`.
+Both use the same symbols, so a change of a symbol (such as the op-amp fix) shows in both.
 
 Writes into --out:
     level1/<case>.json, level2/<case>.json    the drawings (FORMAT 2)
@@ -16,7 +16,7 @@ Writes into --out:
                                                 scripts/render_svg.py --compare, one row per case
 
 The sources are the reference drawings, level1, level2 and each --extra source, in this order.
-CP-SAT stops at a time limit, so a Level 2 drawing whose solve is FEASIBLE (not OPTIMAL) can differ
+CP-SAT stops at a time limit, so a level2 drawing whose solve is FEASIBLE (not OPTIMAL) can differ
 from run to run. summary.md gives the number of such solves.
 
 Example
@@ -129,7 +129,7 @@ def summary_text(out: Path, sources: dict[str, Path], labels: dict[str, dict[str
     log = json.loads((out / "solver_log_level2.json").read_text(encoding="utf-8"))["cases"]
     feasible = sorted(case for case, report in log.items() if report["status"] != "OPTIMAL")
     text = [
-        f"Predictions: `{predictions}`. Level 1: simple placer and simple router. Level 2: T6 solver and T4 grid router.",
+        f"Predictions: `{predictions}`. level1: simple placer and simple router. level2: the pipeline, CP-SAT solver and grid router.",
         "",
         f"## All {len(cases)} cases",
         "",
@@ -148,7 +148,7 @@ def summary_text(out: Path, sources: dict[str, Path], labels: dict[str, dict[str
         "",
         "These rows compare every source on the same cases.",
         "",
-        f"Level 2 solves: {len(log) - len(feasible)} OPTIMAL and {len(feasible)} stopped at the time limit"
+        f"level2 solves: {len(log) - len(feasible)} OPTIMAL and {len(feasible)} stopped at the time limit"
         + (f" ({', '.join(feasible)}). These drawings can differ from run to run." if feasible else "."),
     ]
     return "\n".join(text) + "\n"

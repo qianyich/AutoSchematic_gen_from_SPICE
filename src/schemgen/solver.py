@@ -1,8 +1,8 @@
-"""T6 placement solver: from the probabilities of a prediction file to exact device positions.
+"""Placement solver: from the probabilities of a prediction file to exact device positions.
 
 It replaces `simple_layout.place_from_predictions` (a Borda count on a grid of pitch 100) with a
 CP-SAT model (OR-Tools) that reads every probability as a constraint with a confidence
-(docs/TASKS.md section 1, docs/SOLVER.md).
+(docs/SOLVER.md).
 
 Model, in grid units (one unit = `grid`, 10 by default):
 
@@ -610,7 +610,7 @@ def _gate_sides(cell: Cell, prediction: dict, xy: dict, classes: list[str], mode
 
 
 def generate_from_positions(netlist: Netlist, name: str, positions: dict[int, tuple[int, int, int, bool]], source: str = SOURCE) -> Schematic:
-    """The schematic of the top cell from solved positions, routed by the simple router (until T4)."""
+    """The schematic of the top cell from solved positions, routed by the simple router (the grid router is schemgen.router)."""
     cell = netlist.top_cell
     devices = []
     for index, device in enumerate(cell.devices):

@@ -1,10 +1,10 @@
-# Placement solver (T6)
+# Placement solver
 
-Status: first version. Module `schemgen.solver`, settings in `configs/layout.json`.
+Module `schemgen.solver`, settings in `configs/layout.json`.
 
 The solver replaces the simple placer of `schemgen.simple_layout` (devices ranked by a Borda count on a grid of pitch 100, docs/GNN.md 7).
 It reads the probabilities of a prediction file (docs/GNN.md 6) as constraints with confidences and returns exact positions.
-Routing is still the simple router of `schemgen.simple_layout` until the T4 router replaces it.
+The results of section 4 are routed by the simple router of `schemgen.simple_layout`. The pipeline routes with the grid router (`docs/ROUTER.md`).
 
 ## 1. Use
 
@@ -47,14 +47,14 @@ CP-SAT (OR-Tools), one integer variable per coordinate in grid units (10).
 | Gate sides | After placement, each predicted mirrored pair in one row gets opposite gate sides (`gate_side`): "rule" inwards for a shared control net and outwards otherwise (as `simple_layout.apply_gate_rule`), "wire" the choice with the shorter control wires, "none" the predicted sides. The pair keeps one rotation and differs in mirror. |
 | Budget | `time_limit` seconds per circuit, `workers` CP-SAT workers. |
 
-Two changes from docs/TASKS.md section 1:
+Two changes from the first plan:
 
 - **One axis per mirrored pair, not per group of pairs that share a device.** A device can be mirrored with two partners (a row A-B-C with A-B and B-C mirrored); one axis would put A on C, which made every hard symmetry infeasible. With an axis per pair and the pull to one axis, nothing is lost.
 - **Contradicting hard constraints become soft instead of being dropped.** "same" holds within a tolerance (docs/GNN.md 2.2), so it is not transitive and exact equalities can contradict each other even on reference labels.
 
 A third change: the least centre distance of an order relation is `pitch_x` (or `pitch_y`), or more when the two boxes need it (a tall op-amp box above a MOS). With a fixed pitch, such a relation forced an overlap, and CP-SAT dropped hundreds of good constraints to escape it.
 
-**Reproducible.** The budget is CP-SAT's deterministic time (`time_limit`, a count of work of about a second each), not wall time, and several workers run interleaved. The same input gives the same placement on any machine and at any load. Wall time is capped at 20 × `time_limit` only to stop a stuck run.
+**Time limit.** The budget is CP-SAT's deterministic time (`time_limit`, a count of work of about a second each), not wall time, and several workers run interleaved. Wall time is capped at 20 × `time_limit` only to stop a stuck run. A solve that stops at the time limit is FEASIBLE, not OPTIMAL, and it can give another placement in another run. In one run of the pipeline on Core40, 16 of the 40 solves stopped at the time limit.
 
 ## 3. Settings
 
@@ -76,16 +76,16 @@ Chosen: the base with `gate_side` "wire" and `lambda_area` 2. The S_rel terms (`
 
 ## 4. Results on Core40
 
-Mean of the `supervised_balanced` predictions of seeds 0, 1 and 2 (TASKS 7), the same simple router, scored by `scripts/evaluate_gnn_core40.py`. Labels are counted from the drawings. Budget 10 per circuit, 8 workers; a whole run of 40 cases takes about 3 minutes on an 8-core laptop, the slowest case 12 s.
+Mean of the `supervised_balanced` predictions of seeds 0, 1 and 2, the same simple router, scored by `scripts/evaluate_gnn_core40.py`. Labels are counted from the drawings. Budget 10 per circuit, 8 workers; a whole run of 40 cases takes about 3 minutes on an 8-core laptop, the slowest case 12 s.
 
 | Placer | valid % | s_rel | s_orient | s_cross | crossings | bends | labels | symmetry offset | mirrored pairs | area |
 |---|---|---|---|---|---|---|---|---|---|---|
-| simple placer (TASKS 0.3, reproduced) | 100 | 0.522 | 0.657 | **0.396** | 4.93 | 11.2 | **9.8** | 4.49 | 0.36 | 31.5 |
+| simple placer (reproduced) | 100 | 0.522 | 0.657 | **0.396** | 4.93 | 11.2 | **9.8** | 4.49 | 0.36 | 31.5 |
 | **solver** | 100 | **0.575** | 0.659 | 0.320 | **1.05** | **7.6** | 11.7 | **1.19** | **0.80** | **5.8** |
-| target (TASKS 1) | 100 | ≥ 0.60 | | | | | | ≤ 2.0 | ≥ 0.85 | ≤ 15 |
+| target | 100 | ≥ 0.60 | | | | | | ≤ 2.0 | ≥ 0.85 | ≤ 15 |
 
 Standard deviation over the three seeds: s_rel 0.004, symmetry offset 0.08, mirrored pairs 0.04, area 0.24.
-Seed 1 alone (the development checkpoint, TASKS 0.5 row in brackets): s_rel 0.575 (0.536), symmetry offset 1.11 (4.19), mirrored pairs 0.85 (0.36), area 5.6 (29.7).
+Seed 1 alone (the development checkpoint, the simple placer in brackets): s_rel 0.575 (0.536), symmetry offset 1.11 (4.19), mirrored pairs 0.85 (0.36), area 5.6 (29.7).
 
 By tier, seed 1:
 
@@ -100,14 +100,14 @@ Oracle (reference labels, `gate_side` none), solver against simple placer: s_rel
 What the numbers say:
 
 - **Met:** valid 100 %, symmetry offset 1.19 (≤ 2.0), area 5.8 (≤ 15). Crossings drop from 4.9 to 1.1 and bends from 11.2 to 7.6.
-- **Not met: s_rel 0.575 (target 0.60).** The solver follows the predictions closely: with the reference labels it reaches 0.862. The gap is in the predictions: a pair relation with 0.5 ≤ p < 0.9 is right about two times in three (TASKS 0.5). Better predictions (T8) move this number more than the solver can.
-- **Not met: mirrored pairs 0.80 (target 0.85).** A pair can only be mirrored when it is predicted as one; at p(sym) ≥ 0.5 the GNN finds 76 % of the reference pairs (TASKS 0.5). Seed 1 reaches 0.85, seeds 0 and 2 reach 0.75 and 0.80.
-- **Worse: labels 11.7 against 9.8, s_cross 0.32 against 0.40.** The tighter placement leaves the simple router less room, so it labels more nets. s_cross measures closeness to the reference crossing count (1.8 on average); the solver drawings now often have fewer crossings than the reference, which this score also counts as a difference. Both belong to the T4 router.
-- **The oracle symmetry offset (1.67) stays above the ≤ 1.0 that TASKS 1 hoped for.** The cases with the largest offsets have them in the human drawings too (Bandgap-01: 4.18 for the solver, 4.31 for the reference): they hold several symmetric structures at different x, which one axis cannot serve, and the hard reference relations keep that structure.
+- **Not met: s_rel 0.575 (target 0.60).** The solver follows the predictions closely: with the reference labels it reaches 0.862. The gap is in the predictions: a pair relation with 0.5 ≤ p < 0.9 is right about two times in three. Better predictions move this number more than the solver can.
+- **Not met: mirrored pairs 0.80 (target 0.85).** A pair can only be mirrored when it is predicted as one; at p(sym) ≥ 0.5 the GNN finds 76 % of the reference pairs. Seed 1 reaches 0.85, seeds 0 and 2 reach 0.75 and 0.80.
+- **Worse: labels 11.7 against 9.8, s_cross 0.32 against 0.40.** The tighter placement leaves the simple router less room, so it labels more nets. s_cross measures closeness to the reference crossing count (1.8 on average); the solver drawings now often have fewer crossings than the reference, which this score also counts as a difference. Both belong to the router (`docs/ROUTER.md`).
+- **The oracle symmetry offset (1.67) stays above the ≤ 1.0 that the plan hoped for.** The cases with the largest offsets have them in the human drawings too (Bandgap-01: 4.18 for the solver, 4.31 for the reference): they hold several symmetric structures at different x, which one axis cannot serve, and the hard reference relations keep that structure.
 
-## 5. Known limits and next steps
+## 5. Known limits
 
-- One overlap remains in LDO-07 for every placer: the simple router draws the VDD marker of the op-amp U1 inside U1's own box. It belongs to the router (T4).
-- The op-amp symbol of `simple_layout` puts pin 1 on the input side; in Core40 pin 1 is the output, so op-amps face the wrong way. A symbol fix belongs with T4.
-- Hard tier: s_rel 0.535 and symmetry offset 2.25. More soft terms per pair make the model slower to solve; a larger budget or a decomposition by blocks (T5) would help there.
-- The rules of T5 can be written as a prediction file and run through this solver unchanged (TASKS 0.1).
+- With the simple router, one overlap remains in LDO-07 for every placer: it draws the VDD marker of the op-amp U1 inside U1's own box. The grid router does not (`docs/ROUTER.md` 2).
+- The results of section 4 predate a fix of the op-amp symbol. The old symbol put pin 1 on the input side, but in Core40 pin 1 is the output, so op-amps faced the wrong way. Pin 1 now sits alone on one side.
+- Hard tier: s_rel 0.535 and symmetry offset 2.25. More soft terms per pair make the model slower to solve; a larger budget or a decomposition by blocks would help there.
+- Rules can be written as a prediction file and run through this solver unchanged.

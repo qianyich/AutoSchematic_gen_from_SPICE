@@ -1,4 +1,4 @@
-"""T4 router: grid maze routing of the signal nets (docs/TASKS.md section 2, docs/ROUTER.md).
+"""Grid router: maze routing of the signal nets (docs/ROUTER.md).
 
 It replaces `simple_layout.route` (one L-shaped wire per spanning-tree edge, a label for every
 edge that does not fit) with a router that goes around devices.
@@ -50,7 +50,7 @@ class RouterOptions:
     stub: int = 30  # length of the wire to a port marker
     border: int = 100  # routing room around the drawing
     max_expansions: int = 60000  # per A* search
-    # Long or crossing nets drawn as labels instead (TASKS 2, step 5), while the drawing keeps at most
+    # Long or crossing nets drawn as labels instead, while the drawing keeps at most
     # label_budget labels: a net qualifies with label_min_crossings crossings or label_min_length
     # grid steps of wire. 0 switches it off.
     label_budget: int = 0

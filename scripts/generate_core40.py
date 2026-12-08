@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Draw the 40 Core40 netlists at Level 1 or Level 2, or as the layered baseline (README, Levels).
+"""Draw the 40 Core40 netlists with the pipeline, with the simple layout, or as a baseline.
 
-Level 1 uses the simple placer and router of docs/GNN.md 7, the defaults. Level 2 uses --placer solver
---router grid. --mode layered draws the T3 baseline.
+The pipeline uses --placer solver --router grid (README). The defaults are the simple placer and
+router of docs/GNN.md 7. --mode layered draws the layered baseline.
 
 Modes
 -----
 --predictions FILE   GNN predictions (scripts/train_gnn.py predict)
 --mode grid          no model: netlist order on a square grid, default orientations
---mode layered       original T3 absolute layered placement; requires --router grid
+--mode layered       the absolute layered placement of schemgen.layered_layout; requires --router grid
 --mode oracle        the labels of the reference drawings instead of predictions (needs --records):
                      the best that this placer and router can do
 --gate-rule          set the gate side of predicted mirrored pairs from the placement
                      (schemgen.simple_layout.apply_gate_rule)
---placer solver      place with the T6 CP-SAT solver (schemgen.solver) instead of the simple placer;
+--placer solver      place with the CP-SAT solver (schemgen.solver) instead of the simple placer;
                      settings from --config (default configs/layout.json), overridden by --set KEY=VALUE.
                      Writes <out>/solver_log.json with the status and dropped constraints of each case.
---router grid        route with the T4 grid router (schemgen.router) instead of the simple router;
+--router grid        route with the grid router (schemgen.router) instead of the simple router;
                      settings from the "router" section of --config, overridden by --router-set KEY=VALUE.
 
 Writes <out>/<case>.json for each case. Score them with scripts/evaluate_gnn_core40.py.

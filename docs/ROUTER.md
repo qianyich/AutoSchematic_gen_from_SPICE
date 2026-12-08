@@ -1,7 +1,7 @@
-# Router (T4)
+# Router
 
-Status: first version. Module `schemgen.router`, settings in the "router" section of `configs/layout.json`.
-The renderer of T4 is `schemgen.render` (`scripts/render_svg.py`).
+Module `schemgen.router`, settings in the "router" section of `configs/layout.json`.
+The renderer is `schemgen.render` (`scripts/render_svg.py`).
 
 The router replaces `simple_layout.route`, which draws one straight or L-shaped wire per edge of a spanning tree and a label for every edge that does not fit.
 
@@ -30,10 +30,10 @@ python scripts/evaluate_gnn_core40.py --schematics data/schematics/pipeline/supe
 | Order and retries | Two-pin nets first, then by size. When pins stay unjoined, the router starts again with the failed nets first, up to `rounds` times, and keeps the best attempt. |
 | Supply and ground | A marker at every pin, pointing away from the box edge of the pin, so it never sits inside its own device (the simple router drew the VDD marker of the LDO-07 op-amp inside the op-amp). A net is a supply when its name is a supply name, or when it is the bulk of `supply_bulks` (3) pmos or more, as net30 of Core40 Bandgap-01. An nmos bulk does not count, because it can sit on an output (Core40 SISO-03). |
 | Ports | A port net gets a port marker at the end of a stub of length `stub`, on the side away from the middle of the circuit where there is room; otherwise a label. |
-| Labels | Every piece of a net that stays apart gets a label, so every drawing is consistent. In addition, nets with `label_min_crossings` crossings or `label_min_length` steps of wire are drawn as labels, worst first, while the drawing keeps at most `max(label_budget, label_per_device × devices)` labels and only when it lowers the crossings (TASKS 2, step 5). The budget grows with the circuit: large circuits get their long bias nets labelled, as in hand drawings, small circuits are fully wired. The shared config sets `label_per_device` to 0 (section 3). Labels then remain only for pieces that cannot be wired, for ports without room for a port marker, and for hidden pins (next row). |
+| Labels | Every piece of a net that stays apart gets a label, so every drawing is consistent. In addition, nets with `label_min_crossings` crossings or `label_min_length` steps of wire are drawn as labels, worst first, while the drawing keeps at most `max(label_budget, label_per_device × devices)` labels and only when it lowers the crossings. The budget grows with the circuit: large circuits get their long bias nets labelled, as in hand drawings, small circuits are fully wired. The shared config sets `label_per_device` to 0 (section 3). Labels then remain only for pieces that cannot be wired, for ports without room for a port marker, and for hidden pins (next row). |
 | Hidden pins | A hidden pin, such as the bulk of a three-pin MOS symbol, joins its net only by a name (FORMAT 2.4 rule 5). When no marker or label names that net, the router puts one label on the drawn part of the net. A bulk on the net of its own drawn source needs none, because it follows the source. |
 
-Not done yet: mirrored routing of mirrored pairs (TASKS 2, step 3) and supply rails above and below the rows (step 6).
+Not done: mirrored routing of mirrored pairs and supply rails above and below the rows.
 
 ## 3. Settings
 
@@ -67,7 +67,7 @@ Mean of the `supervised_balanced` seeds 0, 1 and 2 (oracle: one run). Labels are
 
 | Placer + router | valid % | crossings | bends | labels | s_cross | s_bend | overlaps | wires through devices |
 |---|---|---|---|---|---|---|---|---|
-| simple + simple (TASKS 0.3) | 100 | 4.93 | 11.2 | 9.8 | 0.396 | 0.735 | 0.025 | 3.7 |
+| simple + simple | 100 | 4.93 | 11.2 | 9.8 | 0.396 | 0.735 | 0.025 | 3.7 |
 | simple + **grid** | 100 | 3.76 | 23.1 | **3.8** | 0.404 | 0.540 | **0** | **0** |
 | solver + simple | 100 | 1.05 | 7.6 | 11.7 | 0.320 | 0.627 | 0.025 | 3.6 |
 | **solver + grid (the pipeline)** | 100 | 2.70 | 22.1 | **3.9** | **0.413** | 0.550 | **0** | **0** |
@@ -77,7 +77,7 @@ Mean of the `supervised_balanced` seeds 0, 1 and 2 (oracle: one run). Labels are
 
 The pipeline row keeps the placement scores of the solver (s_rel 0.575, symmetry offset 1.19, mirrored pairs 0.80); its area is 7.5 (5.8 with the simple router) because of the port stubs and wires around the outside.
 
-Against the targets of TASKS 2 (the router alone, on the same placements):
+Against the targets of the plan (the router alone, on the same placements):
 
 | Metric | GNN placements (simple placer): now → grid | target | oracle placements: now → grid | target |
 |---|---|---|---|---|
@@ -94,9 +94,8 @@ What the numbers say:
 - **No overlap and no wire through a device are left** (both were present with the simple router in every configuration).
 - Crossings by tier (seed 1, pipeline): Easy 0.46, Medium 2.3, Hard 8.0; human references 0.92, 2.0, 4.3. Easy and medium circuits are at the level of the hand drawings; the hard ones are not.
 
-## 5. Next steps
+## 5. Future work
 
 - Bends: route nets that share a device row along one track (a bus) instead of one tree each, and try both exit corners at each pin access point.
-- Mirrored routing of mirrored pairs (TASKS 2, step 3), so that the wires of a differential pair are mirror images too.
-- Supply rails: one VDD wire above the top row and one ground wire below the bottom row where three or more pins share them (TASKS 2, step 6).
-- The op-amp symbol of `simple_layout` puts pin 1 (the output in Core40) on the input side, so op-amps are drawn facing the wrong way.
+- Mirrored routing of mirrored pairs, so that the wires of a differential pair are mirror images too.
+- Supply rails: one VDD wire above the top row and one ground wire below the bottom row where three or more pins share them.

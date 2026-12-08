@@ -1,4 +1,4 @@
-"""T3 deterministic, pin-aware layered placement, independent of predictions.
+"""Deterministic, pin-aware layered placement, independent of predictions.
 
 Coordinates are absolute screen coordinates (positive y is down), not grid cells.
 Rail distances use only conduction terminals; ordering uses signal-net incidences.
@@ -162,11 +162,11 @@ def generate_from_positions(
     netlist: Netlist, name: str, positions: Placement,
     *, router_options: router.RouterOptions | None = None,
 ) -> Schematic:
-    """Adapt absolute T3 positions to the current model-aware symbols/grid router.
+    """Adapt absolute layered positions to the current model-aware symbols/grid router.
 
     Coordinates and frames are retained verbatim; they are not grid-cell indices.
     No legacy simple-router fallback is provided. Omitted options use the shared
-    production router configuration. Existing T3 port/hidden-net annotations stay
+    production router configuration. Existing layered port/hidden-net annotations stay
     in this adapter; they do not change any placement or wire-search decision.
     """
     cell = netlist.top_cell
@@ -181,7 +181,7 @@ def generate_from_positions(
     schematic = router.schematic_from_devices(netlist, name, devices, options, source="layered-layout")
     drawing = schematic.cells[cell.name]
     drawing.ports = [Port(port, port_direction(port)) for port in cell.ports]
-    # Preserve the original T3 extraction safeguard for visible/hidden net parts.
+    # Preserve the original layered-placement extraction safeguard for visible/hidden net parts.
     named = {item.net for item in (*drawing.markers, *drawing.labels)}
     hidden_nets = {pin.net for device in devices for pin in device.pins if pin.position is None}
     for net in sorted(hidden_nets - named):

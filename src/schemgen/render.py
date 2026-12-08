@@ -1,4 +1,4 @@
-"""Draw a schematic file as an SVG picture with circuit symbols (T4 renderer).
+"""Draw a schematic file as an SVG picture with circuit symbols.
 
 The renderer reads only the schematic file (docs/FORMAT.md 2). It never uses `rotation` and
 `mirror`: a converted reference stores them in the convention of its own symbol library, and

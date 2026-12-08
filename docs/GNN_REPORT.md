@@ -1,4 +1,4 @@
-# Placement GNN: experiment report (T7, T8)
+# Placement GNN: experiment report
 
 Date: 2026-11-19. Author: Guangyu Chen, with Claude Code. Method and definitions: `docs/GNN.md`.
 
@@ -8,7 +8,7 @@ Date: 2026-11-19. Author: Guangyu Chen, with Claude Code. Method and definitions
 - Contrastive pretraining with generated negatives does not help. Heads on the frozen pretrained encoder reach 0.599 (validation), against 0.582 on a frozen random encoder and 0.727 end to end. Generated negatives give no gain over in-batch negatives (0.599 against 0.603), and fine-tuning the pretrained encoder ends below training from scratch (0.718 against 0.727).
 - Class weighting leaves the mean macro-F1 unchanged (0.729 against 0.727) but raises the F1 of mirrored pairs (0.642 to 0.672 end to end, 0.520 to 0.587 on the frozen encoder). On Core40 it gives the best drawings: S_rel 0.522, 4.9 crossings, symmetry offset 4.5.
 - Orientation does not transfer: S_orient stays at 0.66 to 0.70 for every model, the level of the default orientations (0.675). Which side of a mirrored pair a gate faces cannot be read from the netlist, so it should be decided by the placer.
-- The gaps to close are in placement and routing (T4, T6) more than in the classifier: even with perfect labels the simple placer leaves a symmetry offset of 2.1 device heights, against 0.9 for the human drawings.
+- The gaps to close are in placement and routing more than in the classifier: even with perfect labels the simple placer leaves a symmetry offset of 2.1 device heights, against 0.9 for the human drawings.
 
 ## 1. Setup
 
@@ -177,7 +177,7 @@ Two cases: the Easy case DISO-01 and the Medium case with the median S_rel of `s
 
 ## 5. Limitations
 
-- One placer and router, the simplest. Every drawing score measures the GNN together with it; T6 and T4 will change the numbers.
+- One placer and router, the simplest. Every drawing score measures the GNN together with it. The CP-SAT solver and the grid router change the numbers (`docs/SOLVER.md`, `docs/ROUTER.md`).
 - Supply and ground nets are found by name. A supply net with an unusual name is routed as a signal net.
 - `sym` labels use a geometric rule (same row, mirrored orientation, shared net); they include some pairs that a designer would not call matched.
 - Only the AnalogGenie source of the gallery is used, for its license. The other sources (about 6,000 drawings) need a license check first.
@@ -199,15 +199,3 @@ $DATA_PY scripts/summarize_gnn_runs.py --out docs/gnn_results.md
 ```
 
 The Core40 benchmark and the AMSchem outputs are downloaded as in the README, section Data. Wall time on one RTX 4090: about 15 minutes for the three seeds in parallel.
-
-## 7. Next steps
-
-`docs/TASKS.md` gives each task in detail (interface, steps, numbers to beat, commands). In short:
-
-| Member | Task | What to do next |
-|---|---|---|
-| Asad Ullah Waraich | T6 placement solver | Replace `place_from_predictions` with a constraint solver (for example CP-SAT) that reads the probabilities of `docs/GNN.md` 6: confident `h3`/`v3` relations as hard constraints, the rest as weighted soft ones; a common vertical axis for every predicted mirrored pair (`sym`); the gate side decided after placement (3.4); separate row and column pitches. Target: close the S_rel gap to the oracle (0.52 against 0.86) and the symmetry offset (4.5 against 0.9 for the human drawings). |
-| Asad Ullah Waraich | T4 routing and rendering | Replace the L-shaped spanning-tree router: maze or A* routing with bend and crossing costs, mirrored routing for mirrored pairs, labels for long bias nets. Target: fewer than the 4.9 crossings per case of now (references: 1.8). |
-| Boyu Yang | T3, T5 | The layered baseline and the rule-based constraints, written in the same prediction format (`docs/GNN.md` 6), so that rules and GNN run through the same solver and router. Rule-based mirrored pairs can also feed the symmetry metric. |
-| Yicheng Qian | T1, T2 | Let `scripts/evaluate.py` take mirrored pairs (METRICS 6: who provides the pairs); decide the open choices of METRICS 6 (reference point of the symmetry metric, orientation by pins or fields); add the block kind to the training data path, since Core40 has op-amp blocks and the gallery has none. |
-| Guangyu Chen | T7, T8 | Predict the gate side relative to the partner of a pair instead of per device; add training circuits with blocks and bandgaps; check the licenses of the other gallery sources; try a pretext task closer to placement (section 4). |

@@ -1,19 +1,19 @@
-# Placement GNN (T7, T8)
+# Placement GNN
 
 This file defines the learning part of the project: what the GNN reads, what it predicts, how it is trained, how its predictions become a schematic, and how everything is scored.
 The results are in `docs/GNN_REPORT.md`.
 
-Status: first version. The placer and the router of section 7 are the simplest that work. They draw Level 1. Level 2 uses the T6 solver and the T4 router (README, Levels).
+The placer and the router of section 7 are the simplest that work. The experiments of `docs/GNN_REPORT.md` use them. The pipeline places the predictions with the CP-SAT solver (`docs/SOLVER.md`) and wires them with the grid router (`docs/ROUTER.md`).
 
 ## 1. Pipeline
 
 ```
-netlist --(T1 reader)--> Cell --(gnn_data.circuit_graph)--> graph --(GNN)--> probabilities --(simple_layout)--> Schematic --(T2 checker, AMSchem scores)--> scores
+netlist --(reader)--> Cell --(gnn_data.circuit_graph)--> graph --(GNN)--> probabilities --(simple_layout)--> Schematic --(checker, AMSchem scores)--> scores
 ```
 
 | Step | Module or script | Python |
 |---|---|---|
-| graph and labels of a cell | `schemgen.gnn_data`, `scripts/build_gnn_dataset.py` | 3.10+ (uses the T1 and T2 modules) |
+| graph and labels of a cell | `schemgen.gnn_data`, `scripts/build_gnn_dataset.py` | 3.10+ (uses `schemgen.circuit` and `schemgen.agreement`) |
 | model, training, prediction | `schemgen.gnn`, `scripts/train_gnn.py` | any Python with PyTorch, 3.9+ |
 | placement, routing, drawing | `schemgen.simple_layout`, `scripts/generate_core40.py` | 3.10+ |
 | scores | `scripts/evaluate_gnn_core40.py` (uses `schemgen.agreement` and `schemgen.metrics`) | 3.10+ |
@@ -112,11 +112,11 @@ The kept model is the epoch with the best mean macro-F1 over the five heads on t
  "probs": {"orient": [[0.01, "..."], "..."], "rel": [[0.7, 0.1, 0.1, 0.1], "..."], "h3": ["..."], "v3": ["..."], "sym": ["..."]}}
 ```
 
-`probs[head][k]` is the probability of each class for device k (`orient`) or pair k (pair heads). This is the interface for T6: a solver can read these probabilities as constraints with confidences.
+`probs[head][k]` is the probability of each class for device k (`orient`) or pair k (pair heads). This is the interface to the CP-SAT solver (`docs/SOLVER.md`). It reads these probabilities as constraints with confidences.
 
 ## 7. Simple placer and router
 
-`schemgen.simple_layout`, used by `scripts/generate_core40.py`. It is the simplest method that gives valid drawings. It draws Level 1. The T6 solver and the T4 router draw Level 2.
+`schemgen.simple_layout`, used by `scripts/generate_core40.py`. It is the simplest method that gives valid drawings. The pipeline replaces it with the CP-SAT solver and the grid router.
 
 - Placer: each device scores `sum_j P(right of j) - P(left of j)` from `h3`; devices sorted by the score form columns, where neighbours join a column while their mean P(same) is above 0.5. Rows the same way from `v3`. A taken grid cell moves the later device to the next free column. Pitch 100 in x and y. The `orient` class picks the rotation and mirror of each symbol.
 - Router: supply and ground nets get a marker at every pin and no wire. Every other net is a minimum spanning tree of its pins (Manhattan distance); each edge is a straight or L-shaped wire, the first of the two L shapes that breaks no rule (no touch or overlap with another net, no pin inside the wire, no device box of another net). An edge that cannot be drawn is left out, and each piece of a net that stays apart gets a label, as does every port net. So every drawing is consistent.

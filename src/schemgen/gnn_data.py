@@ -1,4 +1,4 @@
-"""Graphs and placement labels for the GNN (T7, T8). docs/GNN.md defines them.
+"""Graphs and placement labels for the GNN. docs/GNN.md defines them.
 
 `circuit_graph(cell)` turns a netlist cell into a device-net graph made of plain lists.
 `drawing_labels(graph, drawing)` reads the labels of the same cell from a drawing of it.

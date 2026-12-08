@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw schematic files as SVG pictures with circuit symbols (schemgen.render, T4).
+"""Draw schematic files as SVG pictures with circuit symbols (schemgen.render).
 
 One file:
     python scripts/render_svg.py data/schematics/gnn/supervised_balanced_s1/diso_easy_01.json --out diso_easy_01.svg

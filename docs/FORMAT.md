@@ -1,11 +1,9 @@
 # Data formats
 
-This file defines the two data structures that all tasks share.
+This file defines the two data structures that all parts of the project share.
 
-1. The **circuit graph** is the output of the netlist reader (T1).
-2. The **schematic** is the output of placement and routing (T3 to T6). The checker and the metrics (T2) read it.
-
-Status: draft v1.
+1. The **circuit graph** is the output of the netlist readers.
+2. The **schematic** is the output of placement and routing. The checker and the metrics read it.
 
 ## 1. Circuit graph
 
@@ -222,7 +220,7 @@ translate:              (x, y) -> (x + position.x, y + position.y)
 
 ### 2.4 Connectivity rules
 
-These rules define which nets a drawing shows. The checker (T2) applies them.
+These rules define which nets a drawing shows. The checker applies them.
 
 1. Connection points are the positions of drawn pins (device pins and marker pins) and the two end points of each wire. A wire connects its two end points. Every other point of a wire, bends included, is its inside and is not a connection point. The two end points are never inside, even where the wire passes over them again.
 2. Connection points with equal coordinates are connected.

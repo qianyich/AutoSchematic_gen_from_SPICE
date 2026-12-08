@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score the T6 solver on the validation cells, to tune its settings without touching Core40.
+"""Score the CP-SAT solver on the validation cells, to tune its settings without touching Core40.
 
 Each validation record (data/gnn/val.jsonl, id "ag-1000:dut") is a cell of a gallery drawing:
 its netlist comes from data/analog_canvas/analoggenie/netlists_spice.jsonl, its reference drawing
@@ -51,7 +51,7 @@ def score_cell(job: tuple) -> dict:
     entry, cell_name = record["id"].split(":", 1)
     netlist = read_spice(netlist_text, top=cell_name)
     reference = load_schematic(reference_path).cells[cell_name]
-    if placer == "simple":  # the baseline: simple_layout as in the TASKS 0.5 row
+    if placer == "simple":  # the baseline: simple_layout
         from schemgen.simple_layout import generate, place_from_predictions
 
         cells, orient = place_from_predictions(prediction)

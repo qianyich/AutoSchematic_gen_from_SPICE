@@ -12,7 +12,7 @@ supported for the base package only, not this frozen solver environment.
 | Extra | Purpose | Direct constraints |
 |---|---|---|
 | none | Core/grid/layered/router/SVG/connectivity APIs | Standard library |
-| solver | Existing T6 CP-SAT solver | ortools==9.15.6755, numpy==2.4.6 |
+| solver | Existing CP-SAT solver | ortools==9.15.6755, numpy==2.4.6 |
 | gnn | GNN inference and existing training tools | torch==2.6.0, networkx==3.4.2 |
 | dev | Test runner | pytest==8.4.2 |
 | analysis | Pure NumPy diagnostic helpers | numpy==2.4.6 |
@@ -103,7 +103,7 @@ and does not need predictions. It rejects `--placer solver`/`--gate-rule`.
 Absolute layered coordinates are not grid-cell indices. All three explicit
 grid-router combinations use the same public downstream router and renderer.
 
-T3 retains its original name-based port-direction and hidden-terminal net
+The layered placement retains its original name-based port-direction and hidden-terminal net
 naming annotations after routing. The latter can add labels compared with a
 bare router result; account for these annotations when comparing label counts.
 They do not change device positions or the router's search decisions.
@@ -142,7 +142,7 @@ use a blanket `not audit` filter or discard the original coverage checks.
 Retain `tests/fixtures/structural_coverage_helpers.py` with its test; its pure
 functions are preserved from the historical audit without any runs/data/cache
 imports. The original `runs/structural_constraint_coverage_audit/audit.py`
-remains intact for historical reproducibility. The five-file T3 port includes
+remains intact for historical reproducibility. The five-file layered-placement port includes
 both self-contained legacy test fixtures and has no generated-run dependency.
 
 `runs/` is not globally ignored. Narrow generated-output rules preserve source,
